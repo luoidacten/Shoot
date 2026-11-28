@@ -203,14 +203,15 @@ let tcRaw25 = 0;
 const _openZoneR25 = openZone23;
 openZone23 = function (p, x, y, h, T, o) {
     const tc = isTC(p) && !tcRaw25;
-    if (tc) { h = Math.min(300, h * 1.5); T *= 3; }
+    if (tc) { h = Math.min(480, h * 2.6); T *= 3; }
     const z = _openZoneR25(p, x, y, h, T, o);
     if (z && isTC(p)) { z.tc = true; z.dropT = 0.8; if (!tcRaw25) tcBlocks25(p, z); }
     return z;
 };
 function tcBlocks25(p, z) {
     const cs = 2 * z.h / z.N, used = new Set();
-    for (let k = 0; k < 4; k++) {
+    const nB = Math.max(4, Math.min(10, 4 + Math.round((z.h - 150) / 50)));
+    for (let k = 0; k < nB; k++) {
         let i, tries = 0; do { i = Math.floor(Math.random() * 25); tries++; } while (tries < 20 && (used.has(i) || i === 12));
         used.add(i); const C = cellXY23(z, i);
         if (dist(C.x, C.y, p.x, p.y) < cs || enemiesOf(p).some(e => okXY25(e) && dist(C.x, C.y, e.x, e.y) < cs * 0.7)) continue;
@@ -488,7 +489,11 @@ function step25(f, dt, now) {
     }
     if (f.kind === 'tcDrop') {
         f.bob += dt * 3;
-        if (o.hp > 0 && okXY25(o) && dist(o.x, o.y, f.x, f.y) < o.radius + 16) { const w = getCurrentWeapon(o); if (w && w.id === 'SPACECUBE' && isTC(o)) { tcSetForm25(o, w, f.k); return true; } }
+        if (o.hp > 0 && okXY25(o) && !(o.air > 0) && isTC(o) && dist(o.x, o.y, f.x, f.y) < o.radius + 30) {
+            const cur = getCurrentWeapon(o), oth = o.inventory[otherSlot(o)];
+            const tgt = cur && cur.id === 'SPACECUBE' && !cur.tcForm ? cur : oth && oth.id === 'SPACECUBE' && !oth.tcForm ? oth : cur;
+            if (tgt && tgt.id === 'SPACECUBE') { tcSetForm25(o, tgt, f.k); if (tgt !== cur) floatText(o.x, o.y - 62, `→ túi ${o.inventory.indexOf(tgt) + 1} (bấm Q để dùng)`, '#c4b5fd', 12); return true; }
+        }
         return f.t <= 0;
     }
     if (f.kind === 'gift') { if (f.t <= 0) { giftOpen25(o, f); return true; } return false; }
@@ -538,6 +543,7 @@ updatePartyExtras = function (dt) {
             if (cubeSword23(p)) { p.hp = Math.min(p.maxHp, p.hp + 2 * HEALK * dt); (p.skills || []).forEach(s => { if (s && s.cd > 0) s.cd -= dt * 0.25; }); }
             if (w && w.id === 'SPACECUBE') {
                 if (w.tcForm && (w.tcForm.until < now || !TCF25[w.tcForm.k])) tcEndForm25(p, w, '🧊 Hết giờ dạng → KHỐI');
+                if (!cubeSword23(p)) (p.inventory || []).forEach(q => { if (q && q.tcForm) tcEndForm25(p, q, '🧊 Rời vùng → vũ khí tan biến'); });
                 const F = w.tcForm && TCF25[w.tcForm.k];
                 if (F) { w.type = F.type; w.mode = F.mode; w.aim = F.aim; w.range = F.R; w.name = F.n; if (w.tcForm.k === 'shield' && now - (p.lastFireT || -9) > 0.3) blockBulletsArc(p, p.angle || 0, 1.1, p.radius + 40, false); }
                 else { w.type = 'MELEE'; w.mode = 'charge'; }
@@ -592,6 +598,27 @@ function drawTcZone25(c, z, now) { // vùng cấp cao / lãnh địa: lớp vẽ
     if (dom) { c.save(); c.font = 'bold 14px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fecaca'; c.fillText(`⚔ LÃNH ĐỊA · SOLO · ${Math.max(0, Math.ceil(z.domain.t))}s`, z.x, z.y - h - 16); c.restore(); }
     if (z.locks) z.locks.forEach((u, i) => { if (u > now) { const C = cellXY23(z, i); c.save(); c.fillStyle = 'rgba(248,113,113,0.18)'; c.fillRect(C.x - C.cs / 2 + 2, C.y - C.cs / 2 + 2, C.cs - 4, C.cs - 4); c.font = '14px sans-serif'; c.textAlign = 'center'; c.fillText('🔒', C.x, C.y + 5); c.restore(); } });
 }
+function drawFormIcon25(c, k, x, y, s, col) { // biểu tượng vẽ tay cho 5 dạng (không phụ thuộc font emoji)
+    c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col || '#f5f3ff'; c.strokeStyle = 'rgba(15,23,42,0.9)'; c.lineWidth = 1.2;
+    if (k === 'shield') { c.beginPath(); c.moveTo(0, -9); c.lineTo(8, -5); c.quadraticCurveTo(7, 6, 0, 10); c.quadraticCurveTo(-7, 6, -8, -5); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = 'rgba(15,23,42,0.6)'; c.beginPath(); c.moveTo(0, -6); c.lineTo(0, 7); c.stroke(); }
+    else if (k === 'pistol') { c.fillRect(-8, -4, 14, 5); c.strokeRect(-8, -4, 14, 5); c.fillRect(-6, 1, 5, 7); c.strokeRect(-6, 1, 5, 7); }
+    else if (k === 'ar') { c.fillRect(-10, -3, 20, 4); c.strokeRect(-10, -3, 20, 4); c.fillRect(-2, 1, 4, 7); c.strokeRect(-2, 1, 4, 7); c.fillRect(-12, -2, 3, 6); c.fillRect(10, -2, 3, 2); }
+    else if (k === 'sniper') { c.fillRect(-11, -1.5, 23, 3); c.strokeRect(-11, -1.5, 23, 3); c.fillRect(-4, -6, 8, 3); c.strokeRect(-4, -6, 8, 3); c.beginPath(); c.arc(0, 4, 3, 0, Math.PI); c.stroke(); }
+    else { c.fillRect(-6, -2, 12, 9); c.strokeRect(-6, -2, 12, 9); c.beginPath(); c.moveTo(-2, -2); c.lineTo(-6, -10); c.stroke(); c.beginPath(); c.arc(-6, -10, 2, 0, Math.PI * 2); c.fill(); c.strokeStyle = col || '#f5f3ff'; c.beginPath(); c.arc(-6, -10, 5, -1.2, 0.2); c.stroke(); }
+    c.restore();
+}
+function drawDrop25(c, f, now) { // hộp vũ khí: cột sáng + hộp xoay + biểu tượng + tên
+    const F = TCF25[f.k], y = f.y - 10 + Math.sin(f.bob) * 3, blink = f.t < 3 && Math.sin(now * 14) < 0;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    const g = c.createLinearGradient(f.x, f.y, f.x, f.y - 90); g.addColorStop(0, hexA(F.col, 0.45)); g.addColorStop(1, hexA(F.col, 0)); c.fillStyle = g; c.fillRect(f.x - 9, f.y - 90, 18, 90);
+    c.strokeStyle = hexA(F.col, 0.7); c.lineWidth = 2; c.beginPath(); c.ellipse(f.x, f.y + 4, 22 + Math.sin(now * 4) * 2, 8, 0, 0, Math.PI * 2); c.stroke(); c.restore();
+    if (blink) return;
+    c.save(); c.translate(f.x, y); c.rotate(Math.sin(now * 1.5 + f.x) * 0.15);
+    c.fillStyle = 'rgba(30,27,75,0.95)'; c.strokeStyle = F.col; c.lineWidth = 2.5; c.beginPath(); c.rect(-15, -15, 30, 30); c.fill(); c.stroke();
+    c.strokeStyle = hexA(F.col, 0.5); c.lineWidth = 1; c.strokeRect(-11, -11, 22, 22); c.restore();
+    drawFormIcon25(c, f.k, f.x, y, 1.05, F.col);
+    c.save(); c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = 'rgba(15,23,42,0.85)'; c.strokeText(F.n, f.x, y - 22); c.fillStyle = F.col; c.fillText(F.n, f.x, y - 22); c.restore();
+}
 const _drawW2FxR25 = drawW2Fx;
 drawW2Fx = function (now) {
     _drawW2FxR25(now);
@@ -602,7 +629,7 @@ drawW2Fx = function (now) {
         if (f.kind === 'cubeBack') cubeGlyph23(c, f.x, f.y, 13, f.spin * 14, 1);
         else if (f.kind === 'tcBlock') { c.save(); c.translate(f.x, f.y); c.rotate(f.rot); const s = f.s; c.fillStyle = 'rgba(76,29,149,0.85)'; c.fillRect(-s / 2, -s / 2, s, s); c.strokeStyle = '#c4b5fd'; c.lineWidth = 2; c.strokeRect(-s / 2, -s / 2, s, s); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(240,171,252,${0.4 + Math.sin(now * 4 + f.x) * 0.2})`; c.lineWidth = 1; c.strokeRect(-s / 2 + 4, -s / 2 + 4, s - 8, s - 8); c.beginPath(); c.moveTo(-s / 2, -s / 2); c.lineTo(s / 2, s / 2); c.moveTo(s / 2, -s / 2); c.lineTo(-s / 2, s / 2); c.stroke(); c.restore(); }
         else if (f.kind === 'tcWall') { c.save(); c.translate(f.x, f.y); c.rotate(f.a + Math.PI / 2); const k = Math.min(1, f.t * 2, u * 8); c.globalAlpha = k; c.fillStyle = 'rgba(59,130,246,0.45)'; c.fillRect(-f.L / 2, -9, f.L, 18); c.strokeStyle = '#bfdbfe'; c.lineWidth = 2; c.strokeRect(-f.L / 2, -9, f.L, 18); for (let x = -f.L / 2 + 11; x < f.L / 2; x += 22) { c.strokeRect(x - 7, -6, 14, 12); } c.restore(); }
-        else if (f.kind === 'tcDrop') { const F = TCF25[f.k], y = f.y - 6 + Math.sin(f.bob) * 3; c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = hexA(F.col, 0.25); c.beginPath(); c.arc(f.x, f.y, 18, 0, Math.PI * 2); c.fill(); c.restore(); cubeGlyph23(c, f.x, y, 14, 0.2, 1, F.col); c.font = '13px sans-serif'; c.textAlign = 'center'; c.fillText(F.i, f.x, y - 16); if (f.t < 3 && Math.sin(now * 12) > 0) { c.strokeStyle = 'rgba(255,255,255,0.5)'; c.strokeRect(f.x - 12, y - 12, 24, 24); } }
+        else if (f.kind === 'tcDrop') drawDrop25(c, f, now);
         else if (f.kind === 'tcShell') { if (f.done) { c.save(); c.globalAlpha = Math.max(0, f.t / 0.4); c.fillStyle = 'rgba(76,29,149,0.4)'; c.beginPath(); c.arc(f.x, f.y, 30, 0, Math.PI * 2); c.fill(); c.restore(); return; } c.save(); c.strokeStyle = 'rgba(240,171,252,0.6)'; c.setLineDash([4, 4]); c.beginPath(); c.arc(f.x, f.y, 70, 0, Math.PI * 2); c.stroke(); c.setLineDash([]); c.restore(); if (f.delay <= 0) { const k = Math.min(1, -f.delay / f.fall); cubeGlyph23(c, f.x, f.y - (1 - k) * 300, 12, now * 6, 1, '#f0abfc'); } }
         else if (f.kind === 'tcDot') { c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(244,114,182,${0.8 * (1 - u)})`; c.lineWidth = 2; c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(f.x, f.y); c.stroke(); c.beginPath(); c.arc(f.x, f.y, 10 + Math.sin(now * 20) * 3, 0, Math.PI * 2); c.stroke(); c.restore(); }
         else if (f.kind === 'tcLaser') { const e = players.find(q => q.id === f.tid); if (!e || !okXY25(e)) return; c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(244,114,182,${0.7 * (1 - u)})`; c.lineWidth = 1.5; c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(e.x, e.y); c.stroke(); c.restore(); }
