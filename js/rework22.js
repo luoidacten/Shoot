@@ -371,3 +371,16 @@ ART2.AXEGUN = (c, w, r, x0, ch, now, p) => {
     const n = w.ch || 0; for (let k = 0; k < 2; k++) { c.fillStyle = k < n ? '#fb923c' : '#3f3f46'; c.beginPath(); c.arc(x0 + 14 + k * 5, -7.5, 1.6, 0, Math.PI * 2); c.fill(); }
     MUZ.AXEGUN = x0 + 37;
 };
+
+/* ============================== BẬC THẦY ĐA HÌNH: khởi đầu với HUYỀN CƠ ============================== */
+// fixes.js (nạp sau) tự bốc 2 vũ khí đa hình ngẫu nhiên → ghi đè lúc load: túi 1 luôn Huyền Cơ, túi 2 ngẫu nhiên (khác Huyền Cơ)
+window.addEventListener('load', () => {
+    if (typeof isPoly !== 'function' || typeof pickPoly !== 'function') return;
+    const _resetPolyR22 = resetPlayerForRound;
+    resetPlayerForRound = function (p) {
+        const r = _resetPolyR22(p);
+        if (isPoly(p)) { p.inventory = [makeWeapon('UMBRELLA', p), makeWeapon(pickPoly('UMBRELLA'), p)]; p.weaponIdx = 0; p._pmForm = null; }
+        return r;
+    };
+    if (ADVANTAGES.polyMaster) ADVANTAGES.polyMaster.desc = ADVANTAGES.polyMaster.desc.replace('mỗi hiệp khởi đầu với 2 cái khác nhau', 'mỗi hiệp khởi đầu với HUYỀN CƠ + 1 vũ khí đa hình ngẫu nhiên');
+});
