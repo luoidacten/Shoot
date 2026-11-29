@@ -1,7 +1,7 @@
 /** ==================== REWORK 27 ====================
  *  1) Sửa hạn chế: ĐỒNG BỘ ONLINE các mảng hiệu ứng riêng (W3, W6…W26, USK) + trạng thái mới của người chơi (pha Lãnh Địa…)
  *     sang máy khách; Lãnh Địa 30 GIÂY hết giờ NỔ giết tất cả, có HIỆU ỨNG CHUYỂN khi vào/ra; Bản Đồ Lập Thể gọn trên điện thoại.
- *  2) 3 thẻ độc quyền mới (như Sát Thủ 7 / Tổng Chỉ Huy): KHẢI (Kính Hoa Thủy Nguyệt) · RẤT RẤT NHIỀU HỖN LOẠN??? (Muôn Hình)
+ *  2) 3 thẻ độc quyền mới (như Sát Thủ 7 / Tổng Chỉ Huy): KHAI (Kính Hoa Thủy Nguyệt) · RẤT RẤT NHIỀU HỖN LOẠN??? (Muôn Hình)
  *     · ÁM NHẪN (Katana + Phi Tiêu).
  *  3) Vũ khí mới: TRẢM MÃ ĐAO · NÁ CAO SU · LÔI PHONG THƯƠNG (ném 1 lần).
  *  4) Muôn Hình: hình vẽ tay 10 dạng, KTC GACHA 1–20 lần · Lưu Thủy: hiệu ứng nước đẹp hơn, Phi Đao bóng nước rõ ràng.
@@ -106,7 +106,7 @@ draw = function () { const r = _drawR27(); try { drawPhaseFx27(); } catch (e) { 
  *  2) 3 THẺ ĐỘC QUYỀN MỚI
  * ====================================================================================== */
 const EXCL27 = {
-    khai: { adv: 'khaiAdv', icon: '🪞', name: 'Khải', weps: ['KHTN', 'KHTN'], ok: w => isMirror24(w),
+    khai: { adv: 'khaiAdv', icon: '🪞', name: 'Khai', weps: ['KHTN', 'KHTN'], ok: w => isMirror24(w),
         desc: 'Chỉ xuất hiện ở LẦN CHỌN ĐẦU TIÊN. Vũ khí chính: 2 túi KÍNH HOA THỦY NGUYỆT (không gãy, không ném, không nhặt vũ khí khác). Có sẵn Bậc Thầy · Trang Bị Phụ · Kỹ Thuật Cao, dùng được với MỌI bản sao. Nội tại CHÂN TRUYỀN KÍNH HOA: Trăng Trong Nước hồi nhanh gấp đôi, vùng rộng hơn và lâu hơn; mỗi lần đổi bản sao +1 ÁNH GƯƠNG (tối đa 5, mỗi tầng +6% sát thương); khi bị đánh có 25% tan thành ẢO ẢNH né đòn (tốn 1 tầng). +100 máu. ⚠ Xoá lợi thế hiện tại, không bao giờ được chọn nâng cấp.' },
     chaos: { adv: 'chaosAdv', icon: '🎲', name: 'Rất Rất Nhiều Hỗn Loạn???', weps: ['MUONHINH', 'MUONHINH'], ok: w => w.id === 'MUONHINH',
         desc: 'Chỉ xuất hiện ở LẦN CHỌN ĐẦU TIÊN. Vũ khí chính: 2 túi MUÔN HÌNH VẠN TRẠNG (không gãy, không ném). Có sẵn Bậc Thầy · Trang Bị Phụ · Kỹ Thuật Cao, dùng được ở MỌI dạng. Nội tại HỖN LOẠN VÔ BIÊN: cứ 4 giây tự biến hình; mỗi lần biến hình tung XÚC XẮC HỖN LOẠN (1 trong 6: mưa kẹo hồi máu · pháo hoa · đổi chỗ với địch · tăng tốc · khiên bong bóng · gió lốc); đòn đánh có 12% gây trạng thái ngẫu nhiên; Kỹ Thuật Cao gacha ít nhất 5 lần. +100 máu. ⚠ Xoá lợi thế hiện tại, không bao giờ được chọn nâng cấp.' },
@@ -161,7 +161,7 @@ castSkill = function (p, slot, aimVec) {
     return _castSkillX27(p, slot, aimVec);
 };
 
-/* ---------- KHẢI ---------- */
+/* ---------- KHAI ---------- */
 const _moonOpenR27 = moonOpen24;
 moonOpen24 = function (p) {
     const r = _moonOpenR27(p);

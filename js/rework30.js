@@ -1,6 +1,6 @@
-/** ==================== rework30: NÁ 3 ĐẠN · CUNG & MƯA TÊN · LÔI PHONG THƯƠNG NÉM · KHẢI (KÍNH HOA THỦY NGUYỆT · KHẢI + BẢN SAO) · KỸ NĂNG PHỤ HỖN LOẠN / ÁM NHẪN ====================
+/** ==================== rework30: NÁ 3 ĐẠN · CUNG & MƯA TÊN · LÔI PHONG THƯƠNG NÉM · KHAI (KÍNH HOA THỦY NGUYỆT · KHAI + BẢN SAO) · KỸ NĂNG PHỤ HỖN LOẠN / ÁM NHẪN ====================
  * Mảng hiệu ứng riêng W30 (bước `step30`, vẽ trong drawW2Fx, gửi sang máy khách qua snapshot `fx30`).
- * Nút phụ chung `#ex30` / phím 4 (online msg `ex30`): Hỗn Loạn · Ám Nhẫn · Khải (cầm Kiếm Khải). Khải cầm Kính Hoa thường thì nút 🌙 cũ gọi bản sao.
+ * Nút phụ chung `#ex30` / phím 4 (online msg `ex30`): Hỗn Loạn · Ám Nhẫn · Khai (cầm Kiếm Khai). Khai cầm Kính Hoa thường thì nút 🌙 cũ gọi bản sao.
  * Sát thương: đòn thường viết theo mốc 600 máu; kỹ năng (Bậc Thầy / Trang Bị Phụ / KTC) viết theo mốc 200 (tự ×3 nhờ SRC19.skill / asSkill26).
  */
 const W30 = [];
@@ -227,15 +227,15 @@ function stepStorm30(o, f, dt) {
 }
 
 /* ======================================================================================
- *  4) KHẢI — KÍNH HOA THỦY NGUYỆT · KHẢI (kiếm gương) + BẢN SAO tự chiến đấu
+ *  4) KHAI — KÍNH HOA THỦY NGUYỆT · KHAI (kiếm gương) + BẢN SAO tự chiến đấu
  * ====================================================================================== */
-WEAPONS.KHAI = { id: 'KHAI', name: 'Kính Hoa Thủy Nguyệt · Khải', icon: '🪞', type: 'MELEE', mode: 'charge', chargeTime: 0.7, aim: 'arc', color: '#e0f2fe', damage: 34, fireRate: 20, range: 125, durability: 999, maxDurability: 999, moveScale: 1.02, width: 5, len: 58, tier: 5,
-    desc: 'Kiếm gương độc quyền của KHẢI. Chém 3 nhát, mỗi nhát trúng +1 KÍNH LỰC (tối đa 12). Giữ rồi thả: KÍNH HOA TRẢM — sóng gương xuyên, mạnh theo Kính Lực (≥8: mọi bản sao lao chém theo). Nút 🪞 (phím 4): TRIỆU BẢN SAO — kiếm gọi tối đa 2, Kính Hoa thường gọi 1 (tổng 3). Bản sao cầm vũ khí sao chép của địch gần nhất và tự chiến đấu.' };
+WEAPONS.KHAI = { id: 'KHAI', name: 'Kính Hoa Thủy Nguyệt · Khai', icon: '🪞', type: 'MELEE', mode: 'charge', chargeTime: 0.7, aim: 'arc', color: '#e0f2fe', damage: 34, fireRate: 20, range: 125, durability: 999, maxDurability: 999, moveScale: 1.02, width: 5, len: 58, tier: 5,
+    desc: 'Kiếm gương độc quyền của KHAI. Chém 3 nhát, mỗi nhát trúng +1 KÍNH LỰC (tối đa 12). Giữ rồi thả: KÍNH HOA TRẢM — sóng gương xuyên, mạnh theo Kính Lực (≥8: mọi bản sao lao chém theo). Nút 🪞 (phím 4): TRIỆU BẢN SAO — kiếm gọi tối đa 2, Kính Hoa thường gọi 1 (tổng 3). Bản sao cầm vũ khí sao chép của địch gần nhất và tự chiến đấu.' };
 const KHAI_MAX30 = { khai: 2, khtn: 1 };
 const clones30 = (p, src) => W30.filter(f => f && f.kind === 'kclone' && f.owner === p.id && (!src || f.src === src));
-// thẻ Khải: túi 1 = Kiếm Khải, túi 2 = Kính Hoa thường
+// thẻ Khai: túi 1 = Kiếm Khai, túi 2 = Kính Hoa thường
 Object.assign(EXCL27.khai, { weps: ['KHAI', 'KHTN'], ok: w => !!w && (w.id === 'KHAI' || isMirror24(w)),
-    desc: 'Chỉ xuất hiện ở LẦN CHỌN ĐẦU TIÊN. Túi 1: KÍNH HOA THỦY NGUYỆT · KHẢI (kiếm gương độc quyền, tích KÍNH LỰC, giữ thả Kính Hoa Trảm). Túi 2: KÍNH HOA THỦY NGUYỆT thường. Nút 🪞 (phím 4): TRIỆU BẢN SAO tự chiến đấu như một người chơi (Kiếm Khải gọi 2, Kính Hoa gọi 1 — tối đa 3). Bộ kỹ năng riêng: Bậc Thầy KÍNH ẢNH HOÁN VỊ (đổi chỗ với bản sao) · Trang Bị Phụ THỦY NGUYỆT ẤN (ấn trăng: địch chậm, bản sao dồn đánh ×1.4) · Kỹ Thuật Cao VẠN KÍNH QUY TÂM (8 tấm gương khép lại rồi vỡ). Nội tại: mỗi lần đổi bản sao / triệu bản sao +1 ÁNH GƯƠNG (tối đa 5, +6% sát thương mỗi tầng); bị đánh 25% hoá ẢO ẢNH né đòn. +100 máu.' });
+    desc: 'Chỉ xuất hiện ở LẦN CHỌN ĐẦU TIÊN. Túi 1: KÍNH HOA THỦY NGUYỆT · KHAI (kiếm gương độc quyền, tích KÍNH LỰC, giữ thả Kính Hoa Trảm). Túi 2: KÍNH HOA THỦY NGUYỆT thường. Nút 🪞 (phím 4): TRIỆU BẢN SAO tự chiến đấu như một người chơi (Kiếm Khai gọi 2, Kính Hoa gọi 1 — tối đa 3). Bộ kỹ năng riêng: Bậc Thầy KÍNH ẢNH HOÁN VỊ (đổi chỗ với bản sao) · Trang Bị Phụ THỦY NGUYỆT ẤN (ấn trăng: địch chậm, bản sao dồn đánh ×1.4) · Kỹ Thuật Cao VẠN KÍNH QUY TÂM (8 tấm gương khép lại rồi vỡ). Nội tại: mỗi lần đổi bản sao / triệu bản sao +1 ÁNH GƯƠNG (tối đa 5, +6% sát thương mỗi tầng); bị đánh 25% hoá ẢO ẢNH né đòn. +100 máu.' });
 CARDS.khaiCard.desc = EXCL27.khai.desc; ADVANTAGES.khaiAdv.desc = EXCL27.khai.desc;
 const _exclArmR30 = exclArm27;
 exclArm27 = function (p) {
@@ -283,7 +283,7 @@ function khaiSummon30(p, src, o) {
     o = o || {};
     if (!o.tmp) {
         if (clones30(p).filter(c => !c.tmp).length >= 3) { if (!p.isBot) floatText(p.x, p.y - 34, '🪞 Đủ 3 bản sao', '#94a3b8', 12); return false; }
-        if (clones30(p, src).length >= KHAI_MAX30[src]) { if (!p.isBot) floatText(p.x, p.y - 34, src === 'khai' ? '🪞 Kiếm Khải đã gọi đủ 2 bản sao' : '🪞 Kính Hoa đã gọi 1 bản sao', '#94a3b8', 12); return false; }
+        if (clones30(p, src).length >= KHAI_MAX30[src]) { if (!p.isBot) floatText(p.x, p.y - 34, src === 'khai' ? '🪞 Kiếm Khai đã gọi đủ 2 bản sao' : '🪞 Kính Hoa đã gọi 1 bản sao', '#94a3b8', 12); return false; }
         if ((p.ex30Cd || 0) > 0) { if (!p.isBot) floatText(p.x, p.y - 34, `🪞 ${Math.ceil(p.ex30Cd)}s`, '#94a3b8', 12); return false; }
         p.ex30Cd = 4;
     }
@@ -487,7 +487,7 @@ function exBtn30(p) {
     if (k === 'ninja') return ninSmoke30(p);
     if (k === 'khai') return khaiSummon30(p, 'khai');
 }
-// Khải cầm Kính Hoa thường: nút 🌙 cũ = gọi bản sao (1)
+// Khai cầm Kính Hoa thường: nút 🌙 cũ = gọi bản sao (1)
 const _khtnBtnR30 = khtnBtn24;
 khtnBtn24 = function (p) { if (p && isKhai27(p)) return khaiSummon30(p, 'khtn'); return _khtnBtnR30(p); };
 /** nhấn / thả nút phụ (rework31 ghi đè để phân biệt chạm & giữ) */
@@ -515,7 +515,7 @@ function exUi30() {
         btn.style.borderColor = cd > 0 ? 'rgba(239,231,214,.25)' : '#ff5a2e';
         if (typeof isTouch !== 'undefined' && isTouch && typeof touchLayout === 'function') { const L = touchLayout(), it = (L.row || []).filter(q => q.k === 'it1' || q.k === 'it2'); if (it.length) { const r = Math.round(Math.max(20, Math.min(27, it[0].r))); btn.style.right = 'auto'; btn.style.bottom = 'auto'; btn.style.left = Math.round(it[0].x - it[0].r - 10 - 2 * r) + 'px'; btn.style.top = Math.round(it[0].y - r) + 'px'; btn.style.width = btn.style.height = 2 * r + 'px'; } }
     }
-    // Khải cầm Kính Hoa: nút 🌙 hiện số bản sao
+    // Khai cầm Kính Hoa: nút 🌙 hiện số bản sao
     const mb = document.getElementById('khtn-moon');
     if (mb && me && isKhai27(me) && mb.style.display !== 'none') { const cd = me.ex30Cd || 0; mb.textContent = cd > 0 ? Math.ceil(cd) : `🪞${clones30(me, 'khtn').length}`; }
 }
@@ -624,7 +624,7 @@ updatePartyExtras = function (dt) {
         if (k === 'chaos' && d < 300 && Math.random() < dt * 0.8) exBtn30(p);
         if (k === 'ninja' && (d < 260 || p.hp < p.maxHp * 0.5) && Math.random() < dt * 0.9) exBtn30(p);
     });
-    // Khải cầm Kính Hoa: bot gọi bản sao bằng nút 🌙
+    // Khai cầm Kính Hoa: bot gọi bản sao bằng nút 🌙
     players.forEach(p => { if (p && p.isBot && p.hp > 0 && isKhai27(p) && isMirror24(getCurrentWeapon(p)) && !(p.ex30Cd > 0) && clones30(p, 'khtn').length < 1 && Math.random() < dt) khaiSummon30(p, 'khtn'); });
     try { exUi30(); } catch (e) { console.error(e); }
     return r;
@@ -648,7 +648,7 @@ snapPlayer = function (p) { const o = _snapPlayerR30(p); o.x30 = { kl: p.kl30 ||
 /* ======================================================================================
  *  10) VẼ
  * ====================================================================================== */
-// Kiếm Khải: lưỡi pha lê gương, chuôi bạc, hoa anh đào ở chắn tay; sáng dần theo Kính Lực
+// Kiếm Khai: lưỡi pha lê gương, chuôi bạc, hoa anh đào ở chắn tay; sáng dần theo Kính Lực
 ART2.KHAI = (c, w, r, x0, ch, now, p) => {
     const k = Math.min(1, ((p && p.kl30) || 0) / 12), L = 52 + (ch || 0) * 6;
     c.fillStyle = '#334155'; c.fillRect(r - 4, -2.5, 12, 5); c.fillStyle = '#94a3b8'; for (let i = 0; i < 3; i++) c.fillRect(r - 3 + i * 4, -2.5, 1.2, 5);
@@ -773,7 +773,7 @@ drawW2Fx = function (now) {
         } catch (e) { /* bỏ qua lỗi vẽ */ }
         c.restore();
     }
-    // nhãn trên người: loại đạn Ná / Kính Lực Khải
+    // nhãn trên người: loại đạn Ná / Kính Lực Khai
     players.forEach(p => {
         if (!p || p.hp <= 0 || !isFinite(p.x) || (p.phase26 || 0) !== vp) return; const w = getCurrentWeapon(p); if (!w) return;
         if (w.id === 'SLINGSHOT') { const T = slType30(w); c.save(); c.translate(p.x, p.y + p.radius + 12); c.fillStyle = 'rgba(11,12,15,0.7)'; c.fillRect(-22, -6, 44, 12); SL30.forEach((q, i) => { c.fillStyle = q === T ? q.col : 'rgba(239,231,214,0.18)'; c.fillRect(-19 + i * 13, -3, 11, 6); }); if (w.emp30 > 0) { c.fillStyle = '#facc15'; c.font = '700 9px ' + FONT; c.textAlign = 'left'; c.fillText('×' + w.emp30, 24, 3); } c.restore(); }

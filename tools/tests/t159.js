@@ -1,0 +1,27 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1100, height: 620 } }); const errs = []; pg.on('pageerror', e => errs.push('PAGEERR ' + e.message + ' ' + (e.stack || '').split('\n').slice(1,3).join(' | ')));
+await pg.goto('http://localhost:8765/index.html'); await pg.waitForTimeout(800);
+await pg.evaluate(() => startSandbox()); await pg.waitForTimeout(1500);
+await pg.evaluate(() => { SB.panel = false; sbPanel(true); SB.noCd = false; SB.ammo = false; obstacles.length = 0; bushes.length = 0; crates.length = 0; const me = players[0]; me.build = ['meleeTech', 'gunMod', 'hightech']; sbRebuild(me);
+  window.R = (id) => { const me = players[0], es = players.slice(1); me.inventory = [makeWeapon(id, me), makeWeapon('PISTOL', me)]; me.weaponIdx = 0; me.x = 800; me.y = 900; me.angle = 0; me.skillAng = 0; me.skillDist = 200; me.travel = null; me.air = 0; me.st = freshStatus(); me.hp = me.maxHp; me.shotQueue = []; me.cooldown = 0; bullets.length = 0; me.skills.forEach(s => s.cd = 0); me.urN = 0; me.urStab = 0; me.snkN = 0; me.dartMulti = 0; me.musketReady = false; me.vx = me.vy = 0;
+    es.forEach((q, i) => { q.hp = q.maxHp = 5000; q.armor = 0; q.stun = 0; q.kx = q.ky = 0; q.st = freshStatus(); q.travel = null; q.air = 0; q.x = 900; q.y = 900 + i * 500; q.dead = false; q.snakePoison = 0; q.disarmT = 0; q.angle = 0; }); return es; };
+  window.D = () => Math.round(5000 - players[1].hp); });
+
+pg.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text().slice(0, 300)); });
+const SP = process.env.SP || '.';
+const T = async (name, fn) => console.log(name + ': ' + await pg.evaluate(fn));
+await pg.evaluate(() => { window.S = ms => new Promise(r => setTimeout(r, ms));
+  window.K = () => { const es = R('KATANA'), me = players[0]; me.build = ['khaiCard']; applyBuild(me); W30.length = 0; me.weaponIdx = 0; me.ex30Cd = 0; me.kdomCd31 = 0; me.phase26 = 0; me.dSword31 = null; es.forEach((q, i) => { q.phase26 = 0; q.hp = q.maxHp = 5000; q.st = freshStatus(); q.x = me.x + 220; q.y = me.y + i * 300; }); khaiDomain31(me); const D = kDomOf31(me); W30.forEach(f => { if (f.kind === 'kSword') f.t = 0; }); return D; }; });
+await T('Tên thẻ', async () => `${EXCL27.khai.name} · ${WEAPONS.KHAI.name} · ${ADVANTAGES.khaiAdv.name}`);
+await T('Kiếm rơi gây sát thương', async () => { const D = K(), me = players[0], e = pOf30(D.eid); await S(100); e.hp = 5000; const ph = D.ph; W30.push({ kind: 'kSword', owner: me.id, ph, x: e.x, y: e.y, pw: 'x_oc', z: 720, delay: 0, t: 40, rot: 0, seed: 1 }); await S(900); return `-${Math.round(5000 - e.hp)} · kiếm còn cắm ${W30.some(f => f.kind === 'kSword' && f.z === 0)}`; });
+await T('Nhặt kiếm: ẩn tới khi nhặt, nhặt mới = đổi, không tích trữ', async () => { const D = K(), me = players[0]; await S(100);
+  W30.push({ kind: 'kSword', owner: me.id, ph: D.ph, x: me.x, y: me.y, pw: 'x_rail', z: 0, delay: 0, t: 40, rot: 0, seed: 1 }); await S(150); const a = me.dSword31 && me.dSword31.pw; me.x += 80;
+  W30.push({ kind: 'kSword', owner: me.id, ph: D.ph, x: me.x, y: me.y, pw: 'sp:heal', z: 0, delay: 0, t: 40, rot: 0, seed: 1 }); await S(500); return `cầm ${a} → nhặt thanh mới → cầm ${me.dSword31 && me.dSword31.pw} (1 thanh)`; });
+await T('Bấm đánh = CHÉM theo hướng + tung sức mạnh', async () => { const D = K(), me = players[0], e = pOf30(D.eid); await S(100); e.x = me.x + 120; e.y = me.y; e.hp = 5000; me.dSword31 = { pw: 'x_rail', seed: 1 }; me.cooldown = 0; fireWeapon(me, getCurrentWeapon(me), 0, 0); await S(400); return `-${Math.round(5000 - e.hp)} · kiếm trên tay ${me.dSword31 ? 'còn' : 'đã dùng'} · vệt chém ${W30.some(f => f.kind === 'mSlash32')}`; });
+await T('Giữ thả = ĐÂM xa theo hướng', async () => { const D = K(), me = players[0], e = pOf30(D.eid); await S(100); e.x = me.x + 260; e.y = me.y; e.hp = 5000; me.dSword31 = { pw: 'x_cube', seed: 1 }; me.cooldown = 0; fireWeapon(me, getCurrentWeapon(me), 0, 1); await S(300); const r = `-${Math.round(5000 - e.hp)} · trói ${e.st.root.toFixed(1)}`; await S(1800); return r + ` → sau ngục -${Math.round(5000 - e.hp)}`; });
+await T('Đánh sai hướng: chém trượt', async () => { const D = K(), me = players[0], e = pOf30(D.eid); await S(100); e.x = me.x + 150; e.y = me.y; e.hp = 5000; me.dSword31 = { pw: 'x_spear', seed: 1 }; me.cooldown = 0; fireWeapon(me, getCurrentWeapon(me), Math.PI, 0); await S(700); return `-${Math.round(5000 - e.hp)}`; });
+await T('Không cầm kiếm → đánh bằng vũ khí thường', async () => { const D = K(), me = players[0], e = pOf30(D.eid); await S(100); e.x = me.x + 90; e.y = me.y; e.hp = 5000; me.cooldown = 0; fireWeapon(me, getCurrentWeapon(me), 0, 0); await S(200); return `-${Math.round(5000 - e.hp)} · Kính Lực ${me.kl30}`; });
+await pg.evaluate(() => { const D = K(), me = players[0]; me.dSword31 = { pw: 'x_blades', seed: 1 }; W30.push({ kind: 'petals32', owner: me.id, x: me.x + 60, y: me.y, n: 26, sp: 300, seed: 3, t: 1.3, T: 1.3, dir: 0 }); for (let k = 0; k < 4; k++) { const S = W30.filter(f => f.kind === 'kSword'); } });
+await pg.waitForTimeout(1600); await pg.screenshot({ path: SP + '/kdom2.png' });
+await pg.evaluate(() => { const me = players[0]; me.cooldown = 0; fireWeapon(me, getCurrentWeapon(me), 0, 0); }); await pg.waitForTimeout(120); await pg.screenshot({ path: SP + '/kdom3.png' });
+ console.log(errs.join('\n') || 'NO ERRORS'); await b.close(); })();

@@ -1,8 +1,8 @@
-/** ==================== rework31: KHẢI — LÃNH ĐỊA · TRĂNG TRONG NƯỚC (vạn kiếm sức mạnh) ====================
- * Khải: CHẠM nút phụ 🪞 (phím 4) = gọi bản sao (theo vũ khí đang cầm: Kiếm Khải 2 / Kính Hoa 1); GIỮ ~0.45s = mở LÃNH ĐỊA.
- * Lãnh Địa: không gian riêng (pha `phase26`, dùng chung hệ thống rework26/28) nhốt Khải + 1 địch gần nhất, 25 giây, hồi 45 giây,
+/** ==================== rework31: KHAI — LÃNH ĐỊA · TRĂNG TRONG NƯỚC (vạn kiếm sức mạnh) ====================
+ * Khai: CHẠM nút phụ 🪞 (phím 4) = gọi bản sao (theo vũ khí đang cầm: Kiếm Khai 2 / Kính Hoa 1); GIỮ ~0.45s = mở LÃNH ĐỊA.
+ * Lãnh Địa: không gian riêng (pha `phase26`, dùng chung hệ thống rework26/28) nhốt Khai + 1 địch gần nhất, 25 giây, hồi 45 giây,
  * hết giờ chỉ kết thúc (không ai chết). Trong đó KIẾM rơi liên tục — mỗi kiếm mang 1 sức mạnh: MỌI phép bổ trợ (SPELLS) hoặc
- * 1 kỹ năng độc quyền (của các thẻ độc quyền / vũ khí đặc biệt). Chỉ Khải chạm kiếm → sức mạnh tự kích hoạt về phía địch.
+ * 1 kỹ năng độc quyền (của các thẻ độc quyền / vũ khí đặc biệt). Chỉ Khai chạm kiếm → sức mạnh tự kích hoạt về phía địch.
  * Bản ghi lãnh địa `kDom`, kiếm `kSword` nằm trong W30 (đồng bộ online sẵn).
  */
 const KDOM31 = { T: 25, CD: 45, HOLD: 0.45, MAXS: 10, EVERY: 1.4 };
@@ -32,7 +32,7 @@ function powInfo31(pw) {
     const S = SPELLS[pw.slice(3)]; return S ? [S.icon, S.name, '#fde68a'] : ['?', pw, '#e5e7eb'];
 }
 function rollPow31() { const P = powPool31(); return Math.random() < 0.32 || !P.sp.length ? XPOW_IDS31[Math.floor(Math.random() * XPOW_IDS31.length)] : 'sp:' + P.sp[Math.floor(Math.random() * P.sp.length)]; }
-/** kích hoạt sức mạnh của kiếm (cho Khải), nhắm về địch gần nhất */
+/** kích hoạt sức mạnh của kiếm (cho Khai), nhắm về địch gần nhất */
 function firePow31(p, pw) {
     const e = foeNear31(p), sv = { a: p.angle, sa: p.skillAng, sd: p.skillDist }; aimAt31(p, e);
     const I = powInfo31(pw);
@@ -94,7 +94,7 @@ function spawnSword31(D, delay) {
 function stepDom31(o, D, dt) {
     const e = pOf30(D.eid);
     if (!e || e.hp <= 0 || o.hp <= 0 || (o.phase26 || 0) !== D.ph || (e.phase26 || 0) !== D.ph) {
-        const why = o.hp > 0 && (!e || e.hp <= 0) ? '🌕 LÃNH ĐỊA TAN · KHẢI THẮNG' : '🌕 LÃNH ĐỊA TAN'; endDom31(D, why); return true;
+        const why = o.hp > 0 && (!e || e.hp <= 0) ? '🌕 LÃNH ĐỊA TAN · KHAI THẮNG' : '🌕 LÃNH ĐỊA TAN'; endDom31(D, why); return true;
     }
     if (D.t <= 0) { endDom31(D, '🌕 TRĂNG LẶN · LÃNH ĐỊA KẾT THÚC'); return true; }
     if (D.t <= 5 && Math.floor(D.t) !== D.last) { D.last = Math.floor(D.t); floatText(D.x, D.y - D.h + 30, `🌕 ${Math.max(0, Math.ceil(D.t))}`, '#bae6fd', 16); }
@@ -144,7 +144,7 @@ exBtn30 = function (p, hold) {
     if (p && isKhai27(p) && p.hp > 0) { if (hold) return khaiDomain31(p); const w = getCurrentWeapon(p); return khaiSummon30(p, w && w.id === 'KHAI' ? 'khai' : 'khtn'); }
     return _exBtnR31(p);
 };
-// nút 🌙 cũ không còn dùng cho Khải (đã gộp vào nút 🪞)
+// nút 🌙 cũ không còn dùng cho Khai (đã gộp vào nút 🪞)
 const _khtnBtnR31 = khtnBtn24;
 khtnBtn24 = function (p) { if (p && isKhai27(p)) return; return _khtnBtnR31(p); };
 let exHold31 = null;
@@ -191,7 +191,7 @@ updatePartyExtras = function (dt) {
     });
     return r;
 };
-// bot Khải trong lãnh địa: chạy nhặt kiếm gần nhất
+// bot Khai trong lãnh địa: chạy nhặt kiếm gần nhất
 const _botThinkR31 = botThink;
 botThink = function (p, dt) {
     const out = _botThinkR31(p, dt);
@@ -214,7 +214,7 @@ const _applySnapR31 = applySnapshot;
 applySnapshot = function (s) { const dcs = {}; try { (s && s.players || []).forEach(q => { if (q && q.x30) dcs[q.id] = q.x30.dc; }); } catch (e) { /* bỏ qua */ } const r = _applySnapR31(s); players.forEach(p => { if (p && dcs[p.id] !== undefined) p.kdomCd31 = dcs[p.id]; }); return r; };
 
 /* ---------- mô tả ---------- */
-EXCL27.khai.desc = EXCL27.khai.desc.replace('Nút 🪞 (phím 4): TRIỆU BẢN SAO', 'Nút 🪞 (phím 4): CHẠM = TRIỆU BẢN SAO; GIỮ = LÃNH ĐỊA · TRĂNG TRONG NƯỚC (nhốt 1 kẻ địch 25 giây trong không gian riêng — vạn kiếm rơi xuống, mỗi kiếm mang 1 phép bổ trợ hoặc 1 kỹ năng độc quyền, Khải chạm là tự kích hoạt; hồi 45 giây). CHẠM:');
+EXCL27.khai.desc = EXCL27.khai.desc.replace('Nút 🪞 (phím 4): TRIỆU BẢN SAO', 'Nút 🪞 (phím 4): CHẠM = TRIỆU BẢN SAO; GIỮ = LÃNH ĐỊA · TRĂNG TRONG NƯỚC (nhốt 1 kẻ địch 25 giây trong không gian riêng — vạn kiếm rơi xuống, mỗi kiếm mang 1 phép bổ trợ hoặc 1 kỹ năng độc quyền, Khai chạm là tự kích hoạt; hồi 45 giây). CHẠM:');
 CARDS.khaiCard.desc = EXCL27.khai.desc; ADVANTAGES.khaiAdv.desc = EXCL27.khai.desc;
 
 /* ---------- VẼ ---------- */
@@ -289,7 +289,7 @@ drawW2Fx = function (now) {
     // HUD trong lãnh địa: thời gian còn lại
     if (vp) { const D = kDomPh31(vp); if (D) { c.save(); c.font = '700 13px ' + FONT; c.textAlign = 'center'; c.fillStyle = '#e0f2fe'; c.fillText(`🌕 LÃNH ĐỊA · TRĂNG TRONG NƯỚC · ${Math.max(0, Math.ceil(D.t))}s`, D.x, D.y - D.h - 14); c.restore(); } }
 };
-// hiệu ứng chuyển riêng khi vào Lãnh Địa của Khải (trăng tròn + gợn nước)
+// hiệu ứng chuyển riêng khi vào Lãnh Địa của Khai (trăng tròn + gợn nước)
 const _phaseFxR31 = drawPhaseFx27;
 drawPhaseFx27 = function () {
     const me = localPlayer(), ph = me ? (me.phase26 || 0) : 0, D = ph ? kDomPh31(ph) : null;
