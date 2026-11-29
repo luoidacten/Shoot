@@ -58,7 +58,7 @@ drawHUD = function (W, H, now) {
     if (!on) return;
     const txt = '👁 BẠN ĐANG BỊ LỘ VỊ TRÍ · ' + R.map(([n, t]) => `${n} ${Math.ceil(t)}s`).join(' · ');
     ctx.save(); ctx.font = `800 ${isTouch ? 11 : 13}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const tw = ctx.measureText(txt).width + 26, y = (typeof BG !== 'undefined' && BG.on) ? 74 : 62, pulse = 0.75 + Math.sin(now * 8) * 0.25;
+    const tw = ctx.measureText(txt).width + 26, y = ((typeof BG !== 'undefined' && BG.on) ? 74 : 62) + 50 + (W < 600 ? 66 : 0), pulse = 0.75 + Math.sin(now * 8) * 0.25;
     rrect(ctx, W / 2 - tw / 2, y - 13, tw, 26, 9); ctx.fillStyle = `rgba(127,29,29,${0.78 * pulse + 0.1})`; ctx.fill();
     ctx.strokeStyle = 'rgba(248,113,113,0.9)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = '#fee2e2'; ctx.fillText(txt, W / 2, y + 1); ctx.restore();

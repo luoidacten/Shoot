@@ -1,0 +1,119 @@
+/* ==================== MENU & GIAO DIỆN MỚI (rework28) ====================
+   Phong cách "bảng chỉ huy chiến thuật": nền đen than + sàn đấu chạy ngầm, chữ ngà, điểm nhấn cam tín hiệu,
+   khối cắt góc, nhãn đánh số. Không gradient cầu vồng, không thẻ kính mờ bo tròn. */
+:root {
+    --ink: #0b0c0f;
+    --ink2: #121419;
+    --bone: #efe7d6;
+    --bone2: #b9b2a3;
+    --sig: #ff5a2e;
+    --sig2: #ffb347;
+    --cold: #7fd1c7;
+    --rule: rgba(239, 231, 214, 0.14);
+    --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+/* ---------- màn hình chính ---------- */
+#menu-screen { background: var(--ink); align-items: stretch; justify-content: stretch; }
+#menu-screen .menu-bg { display: none; }
+#m28-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+#menu-screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(ellipse at 30% 45%, transparent 0%, rgba(5,6,8,0.55) 60%, rgba(5,6,8,0.92) 100%),
+                linear-gradient(90deg, rgba(11,12,15,0.85) 0%, rgba(11,12,15,0.35) 55%, rgba(11,12,15,0.8) 100%); }
+
+.m28 { position: relative; z-index: 2; width: 100%; height: 100%; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(330px, 410px);
+    grid-template-rows: 1fr auto; gap: 0 56px; padding: max(28px, env(safe-area-inset-top)) max(48px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(48px, env(safe-area-inset-left));
+    max-width: 1240px; margin: 0 auto; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.m28 * { touch-action: manipulation; }
+
+/* ---------- cột trái: tên game + nút ---------- */
+.m28-hero { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.m28-kicker { display: inline-flex; align-self: flex-start; gap: 10px; align-items: center; font: 600 12px/1 var(--display); letter-spacing: 0.24em; color: var(--bone2); text-transform: uppercase; margin-bottom: 14px; }
+.m28-kicker b { color: var(--ink); background: var(--sig); padding: 4px 7px; letter-spacing: 0.18em; }
+.m28-title { font: 700 clamp(54px, 9vw, 118px)/0.86 var(--display); color: var(--bone); letter-spacing: -0.015em; margin: 0; text-shadow: 5px 5px 0 var(--sig), 10px 10px 0 rgba(255,90,46,0.18); white-space: nowrap; }
+.m28-title span { display: block; font-size: 0.36em; letter-spacing: 0.32em; color: var(--bone2); text-shadow: none; margin-bottom: 0.25em; }
+.m28-stats { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 22px 0 26px; font: 600 12px/1.2 var(--display); letter-spacing: 0.12em; color: var(--bone2); text-transform: uppercase; }
+.m28-stats i { font-style: normal; color: var(--sig2); font-weight: 700; margin-right: 6px; font-family: var(--mono); }
+.m28-actions { display: flex; flex-direction: column; gap: 8px; max-width: 440px; counter-reset: m28; }
+.m28-actions button { counter-increment: m28; }
+
+/* nút chính / phụ (áp cho mọi màn: tạm dừng, kết thúc, online) */
+.play-btn, .menu-btn { font-family: var(--display) !important; border-radius: 0 !important; box-shadow: none !important; text-shadow: none !important; animation: none !important; }
+.play-btn::after { display: none !important; }
+.play-btn { background: var(--sig) !important; color: var(--ink) !important; border: 0 !important; letter-spacing: 0.14em !important;
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px)); transition: transform .12s, background .15s !important; }
+.play-btn:hover { background: #ff7347 !important; transform: translateX(3px); }
+.play-btn:active { transform: translateY(2px) !important; }
+.menu-btn { background: rgba(239,231,214,0.03) !important; border: 1px solid var(--rule) !important; color: var(--bone) !important; letter-spacing: 0.1em !important; transition: background .15s, border-color .15s, transform .12s !important; }
+.menu-btn:hover { background: rgba(239,231,214,0.08) !important; border-color: rgba(239,231,214,0.35) !important; transform: translateX(3px); }
+.menu-btn.danger { color: var(--sig) !important; }
+
+.m28-actions .play-btn { width: 100%; margin: 0 0 4px !important; padding: 20px 26px !important; font-size: 26px !important; text-align: left; display: flex; align-items: center; justify-content: space-between; }
+.m28-actions .play-btn::before { content: '01'; font: 700 12px var(--mono); letter-spacing: 0.1em; opacity: 0.6; order: 2; }
+.m28-actions .menu-btn { width: 100% !important; margin: 0 !important; padding: 13px 18px !important; font-size: 15px !important; text-align: left; display: flex; align-items: center; gap: 14px; border-color: var(--rule) !important; }
+.m28-actions .menu-btn::before { content: '0' counter(m28); font: 600 11px var(--mono); color: var(--sig); letter-spacing: 0.1em; }
+.m28-actions .menu-btn small { margin-left: auto; font: 600 11px var(--display); letter-spacing: 0.14em; color: var(--bone2); }
+
+/* ---------- cột phải: thiết lập trận ---------- */
+.m28-setup { align-self: center; position: relative; background: rgba(18,20,25,0.86); border: 1px solid var(--rule); padding: 22px 22px 16px; }
+.m28-setup::before, .m28-setup::after { content: ''; position: absolute; width: 14px; height: 14px; border: 2px solid var(--sig); }
+.m28-setup::before { left: -2px; top: -2px; border-right: 0; border-bottom: 0; }
+.m28-setup::after { right: -2px; bottom: -2px; border-left: 0; border-top: 0; }
+.m28-setup h3 { margin: 0 0 14px; font: 700 14px var(--display); letter-spacing: 0.24em; color: var(--bone); display: flex; justify-content: space-between; }
+.m28-setup h3 span { color: var(--bone2); font-weight: 500; }
+.m28-setup .opt-group { display: block !important; margin: 0 0 13px !important; }
+.m28-setup .opt-label { font: 600 11px var(--display) !important; letter-spacing: 0.14em !important; color: var(--bone2) !important; margin-bottom: 6px; white-space: normal !important; text-align: left; }
+.m28-setup .seg { display: flex !important; width: 100%; background: transparent !important; border: 1px solid var(--rule) !important; border-radius: 0 !important; padding: 0 !important; gap: 0 !important; }
+.m28-setup .seg button { flex: 1 1 0; min-width: 0; border-radius: 0 !important; padding: 9px 4px !important; font: 700 12px var(--display) !important; letter-spacing: 0.06em; color: var(--bone2) !important; background: transparent !important; box-shadow: none !important; border-left: 1px solid var(--rule) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m28-setup .seg button:first-child { border-left: 0 !important; }
+.m28-setup .seg button:hover { color: var(--bone) !important; background: rgba(239,231,214,0.05) !important; }
+.m28-setup .seg button.active { background: var(--bone) !important; color: var(--ink) !important; }
+
+/* ---------- phím điều khiển (thu gọn) ---------- */
+.m28-help { grid-column: 1 / -1; margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 10px; color: var(--bone2); font-size: 12px; }
+.m28-help summary { cursor: pointer; list-style: none; font: 600 12px var(--display); letter-spacing: 0.2em; color: var(--bone2); display: flex; gap: 10px; align-items: center; }
+.m28-help summary::-webkit-details-marker { display: none; }
+.m28-help summary::before { content: '+'; color: var(--sig); font-weight: 700; }
+.m28-help[open] summary::before { content: '−'; }
+.m28-help .help { margin-top: 10px; text-align: left; display: grid !important; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 22px; }
+.m28-help .help-col { color: var(--bone2); }
+.m28-help kbd { font: 600 10px var(--mono); border: 1px solid var(--rule); padding: 1px 5px; color: var(--bone); background: transparent; border-radius: 0; }
+.m28-foot { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); z-index: 2; font: 500 10px var(--mono); letter-spacing: 0.2em; color: rgba(185,178,163,0.5); pointer-events: none; }
+
+/* ---------- các màn phụ đồng bộ phong cách ---------- */
+#online-screen, #pause-screen { background: rgba(11,12,15,0.94) !important; }
+#online-screen .menu-card, #pause-screen .menu-card, #gameover-screen .menu-card { background: var(--ink2) !important; border: 1px solid var(--rule) !important; border-radius: 0 !important; box-shadow: 0 30px 60px rgba(0,0,0,0.6) !important; backdrop-filter: none !important; }
+#online-screen .logo-big, #pause-screen .logo-big, #gameover-screen .logo-big { background: none !important; -webkit-text-fill-color: var(--bone) !important; color: var(--bone) !important; text-shadow: 3px 3px 0 var(--sig) !important; }
+.go-title { color: var(--bone); text-shadow: 3px 3px 0 var(--sig); }
+.go-score { color: var(--sig2) !important; font-family: var(--mono) !important; }
+#join-input { border-radius: 0 !important; font-family: var(--mono) !important; }
+
+/* ---------- điện thoại ngang (thấp) ---------- */
+@media (max-height: 540px) {
+    .m28-setup .opt-label { font-size: 10px !important; }
+    .m28 { grid-template-columns: minmax(0, 1fr) minmax(250px, 330px); gap: 0 22px; padding: max(10px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) 8px max(22px, env(safe-area-inset-left)); }
+    .m28-kicker { margin-bottom: 6px; font-size: 9px; }
+    .m28-title { font-size: clamp(34px, 9vh, 54px); text-shadow: 3px 3px 0 var(--sig); }
+    .m28-stats { margin: 8px 0 10px; font-size: 9px; gap: 3px 10px; }
+    .m28-actions { gap: 5px; max-width: 360px; }
+    .m28-actions .play-btn { padding: 11px 16px !important; font-size: 19px !important; }
+    .m28-actions .menu-btn { padding: 8px 12px !important; font-size: 12px !important; }
+    .m28-setup { padding: 12px 12px 6px; }
+    .m28-setup h3 { margin-bottom: 8px; font-size: 11px; }
+    .m28-setup .opt-group { margin: 0 0 7px !important; }
+    .m28-setup .opt-label { margin-bottom: 3px; }
+    .m28-setup .seg button { padding: 6px 2px !important; font-size: 11px !important; }
+    .m28-help { display: none; }
+    .m28-foot { display: none; }
+}
+/* ---------- điện thoại dọc / màn hẹp ---------- */
+@media (max-width: 720px) and (min-height: 541px) {
+    .m28 { display: flex; flex-direction: column; gap: 18px; padding: max(26px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); }
+    .m28-hero { justify-content: flex-start; }
+    .m28-title { font-size: clamp(44px, 15vw, 72px); white-space: normal; }
+    .m28-stats { margin: 14px 0 16px; }
+    .m28-actions { max-width: none; }
+    .m28-setup { align-self: stretch; }
+    .m28-help .help { grid-template-columns: 1fr; }
+    .m28-foot { position: static; margin: 0 auto; }
+}
