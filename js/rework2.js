@@ -76,7 +76,8 @@ function scFire(p, w, ang, charge, mult) {
 }
 function updateSC(dt) {
     for (let i = SC.length - 1; i >= 0; i--) {
-        const f = SC[i]; if (!f) continue; const o = players.find(q => q.id === f.owner); if (!o || o.hp <= 0) { SC.splice(i, 1); continue; }
+        const f = SC[i]; if (!f) continue; const o = players.find(q => q.id === f.owner); if (typeof PH28 !== 'undefined' && PHON28) PH28 = (o && o.phase26) || 0; // rework28: vật ném theo pha của chủ
+        if (!o || o.hp <= 0) { SC.splice(i, 1); continue; }
         const dmgT = (e, d) => { trueDamage(e, d, o.id); spark(e.x, e.y, '#f8fafc', 6, 200); };
         if (f.kind === 'scBlade') { // bay theo vòng cung đối xứng tới điểm hẹn
             f.t += dt; const u = Math.min(1, f.t / f.T), nx = -Math.sin(f.a), ny = Math.cos(f.a), bulge = Math.sin(u * Math.PI) * 90 * f.sd;
@@ -99,7 +100,7 @@ function updateSC(dt) {
             if (ob) { if (ob.wood || ob.temp !== undefined) damageObstacle(ob, 200, o); else if (!f.wall) { SC.splice(i, 1); spark(f.x, f.y, '#f8fafc', 14, 260); continue; } }
             if (f.d >= f.max) SC.splice(i, 1);
         }
-    }
+    } if (typeof PH28 !== 'undefined') PH28 = 0;
 }
 // Kỹ Thuật Cao: giữ càng lâu càng mạnh — đứng yên, kéo xoay; sau 1 giây tạo vùng sát thương & phá đạn; thả: phóng ra (giữ 2 giây: xuyên tường)
 function scHeldSlot(p) { const i = (p.skills || []).findIndex(s => s.id === 'hightech'); return i >= 0 && p.skHeld && p.skHeld[i] && p.skills[i].cd <= 0 ? i : -1; }

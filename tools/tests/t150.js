@@ -22,6 +22,9 @@ await T('Lãnh Địa = đấu trường riêng', async () => { const es = R('SP
   out.x = obstacles[0].x + 30; out.y = obstacles[0].y + 100; await S(50); r.push(`người ngoài đứng trong tường bị đẩy ra: ${!(out.x > obstacles[0].x && out.x < obstacles[0].x + obstacles[0].w)}`);
   // đạn của mình bay xuyên chỗ tường thật
   opp.x = obstacles[0].x + 200; opp.y = obstacles[0].y + 200; opp.hp = 5000; me.x = obstacles[0].x - 80; me.y = obstacles[0].y + 200; spawnBullet(me, me.x + 20, me.y, 0, { speed: 14, damage: 40, range: 400 }); await S(600); r.push(`đạn mình xuyên chỗ tường → trúng đối thủ: -${5000 - Math.round(opp.hp)}`);
+  // vật ném (Phi Tiêu W13, Bom W13, Kéo SC) xuyên chỗ tường thật
+  for (const id of ['SHURIKEN', 'BOMB', 'SCISSORS']) { opp.x = obstacles[0].x + 160; opp.y = obstacles[0].y + 200; opp.hp = 5000; opp.st = freshStatus(); me.x = obstacles[0].x - 80; me.y = obstacles[0].y + 200; me.angle = 0; me.skillAng = 0; me.skillDist = 240;
+    const bd = me.build; me.build = []; const w2 = makeWeapon(id, me); me.build = bd; me.inventory[1] = w2; me.weaponIdx = 1; me.cooldown = 0; fireWeapon(me, w2, 0, id === 'BOMB' ? 0.6 : 0); const n13 = W13.length + (typeof SC !== 'undefined' && SC.length || 0); await S(200); const fx = (W13[0] || SC[0] || {}); const pos = Math.round(fx.x) + ',' + Math.round(fx.y) + ' ph' + me.phase26; await S(1400); me.weaponIdx = 0; r.push(`${id}[${w2.id}] xuyên chỗ tường: -${5000 - Math.round(opp.hp)} (vật ${n13} @${pos} tường x${obstacles[0].x})`); }
   // vật cản tạo trong lãnh địa thuộc lãnh địa
   inPh28(me.phase26, () => obstacles.push({ x: me.x, y: me.y + 300, w: 30, h: 30 })); r.push(`vật cản tạo trong lãnh địa: pha ${obstacles[obstacles.length - 1].phase26}`);
   r.push(`bụi cỏ trong lãnh địa: ${inPh28(me.phase26, () => !!inBush(me.x - 120, me.y))}`);
