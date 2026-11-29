@@ -269,7 +269,7 @@ updatePartyExtras = function (dt) {
     const now = r13Now();
     for (let i = W13.length - 1; i >= 0; i--) {
         const f = W13[i]; if (!f) continue; f.t -= dt; f.spin = (f.spin || 0) + dt;
-        const o = players.find(q => q.id === f.owner);
+        const o = players.find(q => q.id === f.owner); if (typeof PH28 !== 'undefined' && PHON28) PH28 = (o && o.phase26) || 0; // rework28: vật ném theo pha của chủ
         if (!o && f.kind !== 'pole') { W13.splice(i, 1); continue; }
         if (f.kind === 'bomb' || f.kind === 'fire') {
             if (f.flat) { // bom dính bay thẳng
@@ -333,7 +333,7 @@ updatePartyExtras = function (dt) {
             }
             if (f.d >= f.max || f.t <= 0) { if (f.warp) r13Warp(o, f); else if (f.kind === 'dinh') ring(f.x, f.y, 4, 40, '#facc15', 0.3, 3); W13.splice(i, 1); continue; }
         } else if (f.t <= 0) { W13.splice(i, 1); continue; }
-    }
+    } if (typeof PH28 !== 'undefined') PH28 = 0;
     // trạng thái theo người
     players.forEach(p => {
         if ((p.dinhT || 0) > now) { p.kx = p.ky = 0; p.vx = p.vy = 0; p.dashTime = 0; }

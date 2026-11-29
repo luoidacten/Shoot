@@ -1,0 +1,123 @@
+/* ==================== MÀN CHỌN THẺ / LỢI THẾ / PHÉP — chủ đề "Trạm Huấn Luyện Nhân Bản" (rework29) ====================
+   Đồng bộ menu28: đen than, chữ ngà, cam tín hiệu, khối cắt góc. Thẻ có dải màu theo loại, vào lần lượt, chốt = đóng dấu. */
+#augment-screen { background: #0b0c0f !important; }
+#augment-screen::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background: linear-gradient(rgba(239,231,214,0.035) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(90deg, rgba(239,231,214,0.035) 1px, transparent 1px) 0 0 / 48px 48px,
+                radial-gradient(ellipse at 50% 40%, rgba(255,90,46,0.07), transparent 60%); }
+#augment-screen > * { position: relative; z-index: 1; }
+.ui29-head { width: 100%; display: flex; align-items: center; gap: 12px; padding: max(10px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 8px max(18px, env(safe-area-inset-left));
+    border-bottom: 1px solid var(--rule); font: 600 11px var(--display); letter-spacing: 0.22em; color: var(--bone2); flex: 0 0 auto; }
+.ui29-head b { color: var(--ink); background: var(--sig); padding: 4px 8px; letter-spacing: 0.2em; }
+.ui29-head i { font-style: normal; }
+.ui29-dot { width: 8px; height: 8px; background: var(--sig); animation: ui29blink 1.1s steps(2) infinite; }
+@keyframes ui29blink { 50% { opacity: 0.15; } }
+
+.aug-title { color: var(--bone) !important; font: 700 1.15rem var(--display) !important; letter-spacing: 0.16em !important; }
+.aug-title > span:first-child { color: var(--ink) !important; background: var(--bone); padding: 2px 8px; margin-right: 4px; letter-spacing: 0.12em; }
+.aug-hint { color: var(--sig2) !important; font-family: var(--mono) !important; }
+.aug-bonus { color: var(--sig2) !important; font: 600 0.8rem var(--display); letter-spacing: 0.08em; }
+#aug-score, .aug-divider span { font-family: var(--mono) !important; background: var(--ink) !important; border-color: var(--rule) !important; border-radius: 0 !important; color: var(--bone2) !important; }
+
+/* ---------- thẻ ---------- */
+#augment-screen .aug-card {
+    --band: var(--bone2);
+    background: linear-gradient(180deg, rgba(239,231,214,0.045), rgba(239,231,214,0.01)) , var(--ink2) !important;
+    border: 1px solid rgba(239,231,214,0.16) !important; border-radius: 0 !important; box-shadow: none !important;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    padding: 22px 12px 14px !important; text-align: left; align-items: flex-start !important;
+    animation: ui29deal .42s cubic-bezier(.2,.9,.25,1.15) both !important; animation-delay: calc(var(--i, 0) * 0.055s) !important;
+    transition: transform .14s, border-color .14s, background .14s, opacity .2s !important;
+}
+#augment-screen .aug-card::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--band); }
+#augment-screen .aug-card::before { animation: none !important; background: none !important; }
+#augment-screen .aug-card.skill { --band: var(--cold); }
+#augment-screen .aug-card.passive { --band: #b8a2ff; }
+#augment-screen .aug-card.spell { --band: var(--sig2); }
+#augment-screen .aug-card.rare { --band: #7fb0ff; }
+#augment-screen .aug-card.evo { --band: #f472b6; }
+#augment-screen .aug-card.legend { --band: var(--sig); border-color: rgba(255,90,46,0.6) !important; background: linear-gradient(180deg, rgba(255,90,46,0.14), rgba(255,90,46,0.02)), var(--ink2) !important; }
+#augment-screen .aug-card:hover { transform: translateY(-4px); border-color: rgba(239,231,214,0.5) !important; }
+#augment-screen .aug-card:active { transform: translateY(1px) scale(0.98); }
+#augment-screen .aug-card.selected { transform: translateY(-6px) !important; border-color: var(--sig) !important; background: linear-gradient(180deg, rgba(255,90,46,0.2), rgba(255,90,46,0.04)), var(--ink2) !important; }
+#augment-screen .aug-card.selected:not(.pick-tile)::before { content: 'ĐÃ NẠP' !important; position: absolute; right: 10px; bottom: 12px; top: auto; left: auto; inset: auto 10px 12px auto;
+    font: 700 13px var(--display); letter-spacing: 0.2em; color: var(--sig); border: 2px solid var(--sig); padding: 3px 8px; transform: rotate(-8deg); background: rgba(11,12,15,0.7) !important; animation: ui29stamp .3s cubic-bezier(.3,1.6,.5,1) both !important; }
+#augment-screen .aug-card.disabled { opacity: 0.18 !important; filter: grayscale(1); transform: scale(0.96) !important; }
+@keyframes ui29deal { from { opacity: 0; transform: translateY(26px) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
+@keyframes ui29stamp { from { opacity: 0; transform: rotate(-8deg) scale(1.9); } to { opacity: 1; transform: rotate(-8deg) scale(1); } }
+
+#augment-screen .aug-key { top: 7px !important; left: 12px !important; font: 700 10px var(--mono) !important; color: var(--sig) !important; }
+#augment-screen .aug-rarity { top: 7px !important; right: 18px !important; font: 600 9px var(--display) !important; letter-spacing: 0.18em !important; color: var(--band) !important; }
+#augment-screen .aug-icon { margin: 4px 0 6px !important; filter: drop-shadow(0 4px 0 rgba(0,0,0,0.5)); }
+#augment-screen .aug-name { color: var(--bone) !important; font: 700 1rem/1.15 var(--display) !important; letter-spacing: 0.04em; }
+#augment-screen .aug-name small { color: var(--bone2) !important; }
+#augment-screen .aug-desc { color: #c9c2b2 !important; font-size: 0.76rem !important; line-height: 1.38 !important; }
+#augment-screen .combo { border-radius: 0 !important; border-left: 2px solid rgba(239,231,214,0.2); background: rgba(239,231,214,0.04) !important; text-align: left; }
+#augment-screen .combo.on { border-left-color: var(--sig); background: rgba(255,90,46,0.1) !important; }
+
+/* ---------- lưới ô (lợi thế / phép) ---------- */
+.aug-cards.grid { max-width: 700px !important; }
+.pick-tiles { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)) !important; gap: 6px !important; }
+#augment-screen .aug-cards.grid .pick-tile { padding: 16px 4px 7px !important; align-items: center !important; text-align: center; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+#augment-screen .aug-cards.grid .pick-tile::after { top: auto; right: 0; height: 3px; width: auto; }
+#augment-screen .aug-cards.grid .pick-tile .aug-key { top: 4px !important; left: 7px !important; }
+#augment-screen .pick-tile.focus { transform: translateY(-3px) !important; border-color: var(--bone) !important; background: rgba(239,231,214,0.1) !important; }
+#augment-screen .pick-tile.focus .tile-name { color: var(--bone) !important; }
+.tile-name { color: var(--bone2) !important; font: 700 0.64rem/1.15 var(--display) !important; letter-spacing: 0.03em; }
+
+.pick-detail { position: relative; border: 1px solid var(--rule) !important; border-radius: 0 !important; background: rgba(18,20,25,0.92) !important; box-shadow: none !important; padding: 14px 16px 14px !important; align-items: stretch !important; animation: ui29in .2s ease-out; }
+.pick-detail::before, .pick-detail::after { content: ''; position: absolute; width: 14px; height: 14px; border: 2px solid var(--sig); }
+.pick-detail::before { left: -2px; top: -2px; border-right: 0; border-bottom: 0; }
+.pick-detail::after { right: -2px; bottom: -2px; border-left: 0; border-top: 0; }
+.pick-detail .aug-rarity { color: var(--sig2) !important; font: 600 10px var(--display) !important; letter-spacing: 0.2em !important; }
+.pick-detail .aug-name { color: var(--bone) !important; font: 700 1.15rem var(--display) !important; }
+.pick-detail .aug-desc { color: #d6cfbf !important; }
+@keyframes ui29in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* nút NẠP — thay viên thuốc vàng */
+.pick-go { align-self: center; display: inline-flex !important; align-items: center; gap: 12px; margin-top: 12px !important; padding: 12px 22px 12px 18px !important;
+    background: var(--sig) !important; color: var(--ink) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    font: 700 0.95rem var(--display) !important; letter-spacing: 0.1em !important; cursor: pointer; transition: transform .1s, background .15s; }
+.pick-go span { font-size: 0.68rem; letter-spacing: 0.2em; opacity: 0.75; padding-right: 12px; border-right: 1px solid rgba(11,12,15,0.35); }
+.pick-go b::after { content: ' ▸'; }
+.pick-go:hover { background: #ff7347 !important; transform: translateX(2px); }
+.pick-go:active { transform: translateY(2px) scale(0.98); }
+
+/* hàng thẻ đã có + chờ */
+.aug-owned .own { border-radius: 0 !important; }
+#augment-screen .waiting-text { color: var(--sig2) !important; font: 700 0.78rem var(--display) !important; letter-spacing: 0.22em; animation: ui29blink 1.2s steps(2) infinite !important; }
+
+/* ---------- Vận mệnh (biến cố hiệp) ---------- */
+#destiny-screen { background: #0b0c0f !important; }
+#destiny-screen .destiny-label { color: var(--sig2) !important; font-family: var(--display) !important; letter-spacing: 0.4em !important; }
+#destiny-screen .destiny-name { color: var(--bone) !important; background: none !important; -webkit-text-fill-color: var(--bone) !important; text-shadow: 4px 4px 0 var(--sig) !important; }
+#destiny-screen .destiny-block { border-radius: 0 !important; background: var(--ink2) !important; border: 1px solid var(--rule) !important; box-shadow: none !important; }
+
+/* ---------- menu: đoạn giới thiệu Huấn Luyện Viên ---------- */
+.m29-brief { margin: -10px 0 22px; max-width: 470px; color: var(--bone2); font: 500 14px/1.5 var(--display); border-left: 2px solid var(--sig); padding-left: 12px; }
+.m29-brief b { color: var(--bone); font-weight: 700; }
+
+/* ---------- điện thoại ---------- */
+@media (max-height: 540px) {
+    .ui29-head { padding-top: max(5px, env(safe-area-inset-top)); padding-bottom: 5px; font-size: 9px; }
+    .m29-brief { display: none; }
+    #augment-screen .aug-card { padding: 18px 9px 10px !important; }
+    #augment-screen .aug-desc { font-size: 0.68rem !important; }
+    .pick-tiles { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)) !important; }
+    .pick-go { padding: 8px 14px !important; margin-top: 8px !important; font-size: 0.8rem !important; }
+}
+@media (max-width: 720px) and (min-height: 541px) { .m29-brief { font-size: 13px; margin-top: -4px; } }
+
+/* ---------- thẻ độc quyền: tách riêng, khung vàng-cam đậm ---------- */
+#augment-screen .aug-cards:has(.excl29-sep) { flex-wrap: wrap; }
+.excl29-sep { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; align-self: stretch; writing-mode: vertical-rl; transform: rotate(180deg); padding: 0 2px;
+    font: 700 10px var(--display); letter-spacing: 0.3em; color: var(--sig2); border-right: 1px dashed rgba(255,179,71,0.5); margin: 0 4px; }
+.excl29-sep i { font-style: normal; font-weight: 500; letter-spacing: 0.1em; color: var(--bone2); font-size: 9px; }
+#augment-screen .aug-card.excl29 { --band: var(--sig2); border: 1px solid rgba(255,179,71,0.75) !important;
+    background: repeating-linear-gradient(135deg, rgba(255,179,71,0.07) 0 8px, transparent 8px 16px), linear-gradient(180deg, rgba(255,179,71,0.16), rgba(255,90,46,0.04)), var(--ink2) !important; }
+#augment-screen .aug-card.excl29::after { width: 6px; background: linear-gradient(var(--sig2), var(--sig)); }
+.excl29-tag { position: absolute; left: 12px; bottom: 7px; font: 700 9px var(--display); letter-spacing: 0.2em; color: var(--ink); background: var(--sig2); padding: 2px 6px; }
+#augment-screen .aug-card.excl29 { padding-bottom: 26px !important; }
+@media (max-width: 720px) and (min-height: 541px) { .excl29-sep { writing-mode: horizontal-tb; transform: none; width: 100%; border-right: 0; border-top: 1px dashed rgba(255,179,71,0.5); padding-top: 6px; margin: 4px 0; } }
+.m28-kicker { margin-bottom: 24px !important; }
+@media (max-height: 540px) { .m28-kicker { margin-bottom: 12px !important; } }

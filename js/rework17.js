@@ -133,7 +133,7 @@ updatePartyExtras = function (dt) {
     _upeR17(dt);
     const now = world.time;
     for (let i = W17.length - 1; i >= 0; i--) {
-        const f = W17[i]; if (!f) continue; f.t -= dt; const o = players.find(q => q.id === f.owner);
+        const f = W17[i]; if (!f) continue; f.t -= dt; const o = players.find(q => q.id === f.owner); if (typeof PH28 !== 'undefined' && PHON28) PH28 = (o && o.phase26) || 0; // rework28: vật ném theo pha của chủ
         if (!o || f.t <= 0) { W17.splice(i, 1); continue; }
         if (f.kind === 'disc') {
             f.spin += dt; const sp = 760 * dt;
@@ -143,7 +143,7 @@ updatePartyExtras = function (dt) {
             for (let j = bullets.length - 1; j >= 0; j--) { const b = bullets[j]; if (!b) continue; if (b.owner !== o.id && dist(b.x, b.y, f.x, f.y) < 26) { spark(b.x, b.y, '#fde68a', 3, 140); bullets.splice(j, 1); } }
             const ob = pointInObstacle(f.x, f.y, 10); if (ob && ob.wood) damageObstacle(ob, 6, o);
         }
-    }
+    } if (typeof PH28 !== 'undefined') PH28 = 0;
     players.forEach(p => {
         if (p.hp <= 0) return;
         const w = getCurrentWeapon(p), saw = w && w.id === 'CHAINSAW';
