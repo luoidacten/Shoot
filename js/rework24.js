@@ -141,7 +141,7 @@ onHostData = function (g, m) { if (m && m.t === 'khtnBtn') { khtnBtn24(players.f
 const _castSkillR24 = castSkill;
 castSkill = function (p, slot, aimVec) {
     const s = p && p.skills && p.skills[slot], w = p && getCurrentWeapon(p);
-    if (s && isMirror24(w) && (s.id === 'meleeTech' || s.id === 'gunMod') && typeof isPoly === 'function' && isPoly(p)) { // Bậc Thầy Đa Hình: dùng được ở mọi dạng (người thường: Bậc Thầy chỉ khi bản sao cận chiến, Trang Bị Phụ chỉ khi tầm xa)
+    if (s && isMirror24(w) && (s.id === 'meleeTech' || s.id === 'gunMod') && ((typeof isPoly === 'function' && isPoly(p)) || (typeof isKhai27 === 'function' && isKhai27(p)))) { // Bậc Thầy Đa Hình: dùng được ở mọi dạng (người thường: Bậc Thầy chỉ khi bản sao cận chiến, Trang Bị Phụ chỉ khi tầm xa)
         const t0 = w.type; w.type = s.id === 'meleeTech' ? 'MELEE' : 'GUN';
         try { return khtnCast24(p, s, w, slot, aimVec); } finally { if (getCurrentWeapon(p) === w) w.type = t0; }
     }
