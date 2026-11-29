@@ -215,6 +215,7 @@ function stepTSpear30(o, f, dt) {
         W30.push({ kind: 'storm30', owner: o.id, x: f.x, y: f.y, R: 150, t: 3, T: 3, tick: 0, m: f.m });
         for (let k = 0; k < 6; k++) beams.push({ x1: f.x + (Math.random() - 0.5) * 80, y1: f.y - 340, x2: f.x + (Math.random() - 0.5) * 30, y2: f.y, life: 0.45, maxLife: 0.45, color: '#e0f2fe', zig: 1 });
         flash('#e0f2fe', 0.25); addShake(16); hitStop(0.08); AudioSys.playAt('explosion', f.x, f.y, 0.9); AudioSys.playAt('zap', f.x, f.y, 1);
+        if (f.noStick) return true;
         f.stuck = true; f.t = 8; f.T = 8; return false;
     }
     f.x = nx; f.y = ny; f.d += st; return false;
@@ -489,13 +490,18 @@ function exBtn30(p) {
 // Khải cầm Kính Hoa thường: nút 🌙 cũ = gọi bản sao (1)
 const _khtnBtnR30 = khtnBtn24;
 khtnBtn24 = function (p) { if (p && isKhai27(p)) return khaiSummon30(p, 'khtn'); return _khtnBtnR30(p); };
+/** nhấn / thả nút phụ (rework31 ghi đè để phân biệt chạm & giữ) */
+function exDown30() { exLocal30(); }
+function exUp30() { /* chỉ dùng khi giữ */ }
 const exLocal30 = () => { const me = localPlayer(); if (!me || !['PLAYING', 'KO'].includes(gameState) || !exKind30(me)) return; if (net.role === 'guest') netSend({ t: 'ex30' }); else exBtn30(me); };
 (function () {
     const b = document.createElement('button'); b.id = 'ex30'; b.title = 'Kỹ năng phụ (phím 4)';
     b.style.cssText = 'position:fixed;right:18px;bottom:220px;z-index:58;width:54px;height:54px;border:1.5px solid rgba(239,231,214,.55);background:rgba(11,12,15,.72);color:#efe7d6;font:700 20px system-ui;display:none;touch-action:manipulation;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);padding:0';
     document.body.appendChild(b);
-    ['touchstart', 'mousedown'].forEach(ev => b.addEventListener(ev, e => { e.stopPropagation(); e.preventDefault(); exLocal30(); }, { passive: false }));
-    window.addEventListener('keydown', e => { if (e.repeat || e.code !== 'Digit4') return; const me = localPlayer(); if (me && exKind30(me)) exLocal30(); });
+    ['touchstart', 'mousedown'].forEach(ev => b.addEventListener(ev, e => { e.stopPropagation(); e.preventDefault(); exDown30(); }, { passive: false }));
+    ['touchend', 'touchcancel', 'mouseup', 'mouseleave'].forEach(ev => b.addEventListener(ev, e => { e.stopPropagation(); exUp30(); }, { passive: false }));
+    window.addEventListener('keydown', e => { if (e.repeat || e.code !== 'Digit4') return; const me = localPlayer(); if (me && exKind30(me)) exDown30(); });
+    window.addEventListener('keyup', e => { if (e.code === 'Digit4') exUp30(); });
 })();
 const _onHostDataR30 = onHostData;
 onHostData = function (g, m) { if (m && m.t === 'ex30') { exBtn30(players.find(q => q.id === g.id)); return; } return _onHostDataR30(g, m); };
