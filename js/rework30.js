@@ -16,15 +16,14 @@ function skillTxt30(p, icon, name, col) { floatText(p.x, p.y - 52, `${icon} ${na
  *  1) NÁ CAO SU — 3 loại đạn KEO · NỔ · NẢY
  * ====================================================================================== */
 const SL30 = [
-    { k: 'keo', name: 'KEO', ic: '🟢', col: '#a3e635', col2: '#3f6212' },
-    { k: 'no', name: 'NỔ', ic: '💥', col: '#fb923c', col2: '#9a3412' },
-    { k: 'nay', name: 'NẢY', ic: '🔵', col: '#60a5fa', col2: '#1e3a8a' }
+    { k: 'keo', name: 'DÍNH', ic: '🟢', col: '#a3e635', col2: '#3f6212' },
+    { k: 'no', name: 'NỔ', ic: '💥', col: '#fb923c', col2: '#9a3412' }
 ];
 Object.assign(WEAPONS.SLINGSHOT, { magSize: 10, mag: 10, reserve: 30,
-    desc: 'Ná 3 loại đạn: 🟢 KEO (dính → chậm, 3 lớp = dính chặt) · 💥 NỔ (nổ lan) · 🔵 NẢY (nảy tường, bật sang địch kế bên). Giữ rồi thả: ĐỔI sang loại đạn kế tiếp và tung ĐÒN ĐẶC BIỆT của loại đó (Bom Keo / Đá Nổ Chùm / Bi Bật Điên). Kỹ Thuật Cao: đổi đạn + CƯỜNG HOÁ 3 phát kế. Trang Bị Phụ đổi theo loại đạn.' });
-const slType30 = w => SL30[((w && w.ammo30) || 0) % 3];
+    desc: 'Ná 2 loại đạn: 🟢 DÍNH (keo: chậm, 3 lớp = dính chặt) · 💥 NỔ (nổ lan). Giữ rồi thả: ĐỔI sang loại đạn kia và tung ĐÒN ĐẶC BIỆT của loại đó (Bom Keo / Đá Nổ Chùm). Kỹ Thuật Cao: đổi đạn + CƯỜNG HOÁ 3 phát kế. Trang Bị Phụ theo loại đạn: Dính = Bẫy Keo · Nổ = Pháo Cối.' });
+const slType30 = w => SL30[((w && w.ammo30) || 0) % SL30.length];
 function slNext30(p, w, why) {
-    w.ammo30 = (((w.ammo30 || 0) + 1) % 3); const T = slType30(w);
+    w.ammo30 = (((w.ammo30 || 0) + 1) % SL30.length); const T = slType30(w);
     W30.push({ kind: 'slSwap', owner: p.id, col: T.col, ic: T.ic, t: 0.5, T: 0.5 });
     floatText(p.x, p.y - 46, `${T.ic} ĐẠN ${T.name}${why ? ' · ' + why : ''}`, T.col, 13); AudioSys.playAt('select', p.x, p.y, 0.35);
     return T;
@@ -46,7 +45,7 @@ function slFire30(p, w, ang, charge) {
     pellet30(p, m0.x, m0.y, ang, o);
     if (!world.infiniteAmmo) w.mag--; if (w.mag <= 0) startReload(p, w);
     W27.push({ kind: 'slSnap', owner: p.id, t: 0.18, T: 0.18 }); AudioSys.playAt(big ? 'bow' : 'whip', p.x, p.y, big ? 0.6 : 0.35);
-    if (big) { floatText(p.x, p.y - 62, { keo: '🟢 BOM KEO', no: '💥 ĐÁ NỔ CHÙM', nay: '🔵 BI BẬT ĐIÊN' }[T.k], T.col, 15); addShake(4); }
+    if (big) { floatText(p.x, p.y - 62, { keo: '🟢 BOM KEO', no: '💥 ĐÁ NỔ CHÙM' }[T.k], T.col, 15); addShake(4); }
 }
 function glueHit30(o, e, n, big) {
     e.glue30 = (e.glue30 && e.glue30.until > world.time ? e.glue30.n : 0) + n; e.glue30 = { n: e.glue30, until: world.time + 3 };
@@ -575,7 +574,7 @@ skillProfile = function (p, id) {
     if (w && w.id === 'BOW' && id === 'gunMod' && !isMirror24(w)) return { aim: 'point', R: 600, shape: 'point', aoe: 125, col: '190,242,100', tag: '🏹 MƯA TÊN' };
     return _skillProfileR30(p, id);
 };
-Object.assign(GUN_P, { SLINGSHOT: 'Trang Bị Phụ đổi theo loại đạn: Keo = Bẫy Keo · Nổ = Pháo Cối · Nảy = Bi Loạn Xạ.' });
+Object.assign(GUN_P, { SLINGSHOT: 'Trang Bị Phụ đổi theo loại đạn: Dính = Bẫy Keo · Nổ = Pháo Cối.' });
 Object.assign(MELEE_P, { KHAI: 'Kính Lực tối đa 12.' });
 
 /* ======================================================================================

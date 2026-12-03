@@ -92,7 +92,7 @@ const SBX34 = { q: '', pins: [] };
 try { SBX34.pins = JSON.parse(localStorage.getItem('sbPins34') || '[]') || []; } catch (e) { SBX34.pins = []; }
 const savePins34 = () => { try { localStorage.setItem('sbPins34', JSON.stringify(SBX34.pins)); } catch (e) { /* bỏ qua */ } };
 const norm34 = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
-const EXCL_LIST34 = () => [['seven', 'Sát Thủ Số 7'], ['commander', 'Chỉ Huy Sư Đoàn'], ['grandCmd', 'Tổng Chỉ Huy'], ['khaiCard', 'Khai'], ['chaosCard', 'Rất Rất Nhiều Hỗn Loạn???'], ['ninjaCard', 'Ám Nhẫn']].filter(([id]) => CARDS[id]);
+const EXCL_LIST34 = () => [['seven', 'Sát Thủ Số 7'], ['commander', 'Chỉ Huy Sư Đoàn'], ['grandCmd', 'Tổng Chỉ Huy'], ['khaiCard', 'Khai'], ['chaosCard', 'Rất Rất Nhiều Hỗn Loạn???'], ['ninjaCard', 'Ám Nhẫn'], ['hunterCard', 'Thợ Săn Xạ Kích']].filter(([id]) => CARDS[id]);
 function sbAll34() {
     const out = [];
     Object.values(WEAPONS).forEach(w => { if (w && w.id && w.name && w.id !== 'NONE' && !w.robo) out.push({ t: 'wep', id: w.id, icon: w.icon || '❔', name: w.name, sub: (POLY_WEPS && POLY_WEPS.includes(w.id) ? 'Đa hình' : w.type === 'MELEE' ? 'Cận chiến' : w.type === 'GUN' ? 'Súng' : w.type === 'SHIELD' ? 'Khiên' : 'Vật ném') + ' · bậc ' + (w.tier || 1), desc: stripTags(w.desc || '') }); });
