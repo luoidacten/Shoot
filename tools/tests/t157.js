@@ -15,7 +15,7 @@ await T('Ná: keo ×3 → dính chặt', async () => { const es = R('SLINGSHOT')
   for (let k = 0; k < 3; k++) { me.cooldown = 0; fireWeapon(me, w, 0, 0); await S(350); } return `-${HP(es[0])} · trói ${es[0].st.root.toFixed(2)} · chậm ${es[0].st.slow.toFixed(2)}`; });
 await T('Ná: giữ thả → đổi sang NỔ + Đá Nổ Chùm', async () => { const es = R('SLINGSHOT'), me = players[0], w = getCurrentWeapon(me); W30.length = 0; w.ammo30 = 0; es[0].x = me.x + 250; es[0].y = me.y; es[1].x = me.x + 290; es[1].y = me.y + 60;
   fireWeapon(me, w, 0, 1); await S(900); return `đạn ${slType30(w).name} · -${HP(es[0])} / -${HP(es[1])}`; });
-await T('Ná: (đã bỏ đạn Nảy) đạn số 2 quay về Dính', async () => { const es = R('SLINGSHOT'), me = players[0], w = getCurrentWeapon(me); W30.length = 0; w.ammo30 = 2; es.forEach((q, i) => { q.x = me.x + 200 + i * 60; q.y = me.y + (i % 2) * 120; });
+await T('Ná: (đã bỏ đạn Nảy) đạn số 2 quay về Dính, vẫn nảy', async () => { const es = R('SLINGSHOT'), me = players[0], w = getCurrentWeapon(me); W30.length = 0; w.ammo30 = 2; es.forEach((q, i) => { q.x = me.x + 200 + i * 60; q.y = me.y + (i % 2) * 120; });
   fireWeapon(me, w, 0, 0); await S(900); return es.map(q => '-' + HP(q)).join(' / '); });
 await T('Ná: KTC đổi đạn + cường hoá 3', async () => { const es = R('SLINGSHOT'), me = players[0], w = getCurrentWeapon(me); W30.length = 0; w.ammo30 = 0; w.mag = 2; me.skills.forEach(s => s.cd = 0);
   castSkill(me, 2, { x: 1, y: 0 }); const a = `đạn ${slType30(w).name} · cường hoá ${w.emp30} · băng ${w.mag}`; es[0].x = me.x + 220; es[0].y = me.y; me.cooldown = 0; fireWeapon(me, w, 0, 0); await S(700); return a + ` · phát cường hoá: -${HP(es[0])} (còn ${w.emp30})`; });

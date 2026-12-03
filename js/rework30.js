@@ -20,7 +20,7 @@ const SL30 = [
     { k: 'no', name: 'NỔ', ic: '💥', col: '#fb923c', col2: '#9a3412' }
 ];
 Object.assign(WEAPONS.SLINGSHOT, { magSize: 10, mag: 10, reserve: 30,
-    desc: 'Ná 2 loại đạn: 🟢 DÍNH (keo: chậm, 3 lớp = dính chặt) · 💥 NỔ (nổ lan). Giữ rồi thả: ĐỔI sang loại đạn kia và tung ĐÒN ĐẶC BIỆT của loại đó (Bom Keo / Đá Nổ Chùm). Kỹ Thuật Cao: đổi đạn + CƯỜNG HOÁ 3 phát kế. Trang Bị Phụ theo loại đạn: Dính = Bẫy Keo · Nổ = Pháo Cối.' });
+    desc: 'Ná bắn đá NẢY: viên nào cũng bật tường và bật sang địch kế bên (2 lần, cường hoá 3, đòn đặc biệt 4), mỗi lần nảy +10% sát thương. 2 loại đạn chỉ khác hiệu ứng khi trúng: 🟢 DÍNH (keo: chậm, 3 lớp = dính chặt) · 💥 NỔ (nổ lan mỗi lần trúng). Giữ rồi thả: ĐỔI sang loại đạn kia và tung ĐÒN ĐẶC BIỆT của loại đó (Bom Keo / Đá Nổ Chùm). Kỹ Thuật Cao: đổi đạn + CƯỜNG HOÁ 3 phát kế. Trang Bị Phụ theo loại đạn: Dính = Bẫy Keo · Nổ = Pháo Cối.' });
 const slType30 = w => SL30[((w && w.ammo30) || 0) % SL30.length];
 function slNext30(p, w, why) {
     w.ammo30 = (((w.ammo30 || 0) + 1) % SL30.length); const T = slType30(w);
@@ -41,7 +41,7 @@ function slFire30(p, w, ang, charge) {
     p.cooldown = (big ? 24 : 14) * p.fireRateMult; p.lastFireT = world.time; p.angle = ang; onAttack(p); p.stats.shots++; if (inBush(p.x, p.y)) p.st.exposed = 1.2;
     const base = { keo: 26, no: 22, nay: 26 }[T.k];
     const o = { type: T.k, big, emp, dmg: (big ? { keo: 46, no: 40, nay: 34 }[T.k] : base) * m, r: big ? 8 : emp ? 5.5 : 4, sp: big ? 1250 : 1500, max: big ? 560 : 520 };
-    if (T.k === 'nay') o.bounces = big ? 6 : emp ? 4 : 2;
+    o.bounces = big ? 4 : emp ? 3 : 2; // ná: viên nào cũng nảy (tường + sang địch kế bên)
     pellet30(p, m0.x, m0.y, ang, o);
     if (!world.infiniteAmmo) w.mag--; if (w.mag <= 0) startReload(p, w);
     W27.push({ kind: 'slSnap', owner: p.id, t: 0.18, T: 0.18 }); AudioSys.playAt(big ? 'bow' : 'whip', p.x, p.y, big ? 0.6 : 0.35);
@@ -59,32 +59,31 @@ function blast30(o, x, y, R, dmg, f) {
     hitDecoysObs(o, x, y, R, dmg * 0.6);
 }
 function pelletEnd30(o, f) {
-    if (f.type === 'no') { blast30(o, f.x, f.y, f.big ? 120 : f.emp ? 80 : 55, f.big ? 60 : f.emp ? 24 : 14); if (f.big) for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.6; W30.push({ kind: 'miniBoom', owner: o.id, x: f.x + Math.cos(a) * 90, y: f.y + Math.sin(a) * 90, delay: 0.2 + k * 0.08 }); } }
+    if (f.type === 'no' && (f.big || !f.endHit)) { blast30(o, f.x, f.y, f.big ? 120 : f.emp ? 80 : 55, f.big ? 60 : f.emp ? 24 : 14); if (f.big) for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.6; W30.push({ kind: 'miniBoom', owner: o.id, x: f.x + Math.cos(a) * 90, y: f.y + Math.sin(a) * 90, delay: 0.2 + k * 0.08 }); } }
     if (f.type === 'keo' && (f.big || f.emp)) W30.push({ kind: 'gluePud', owner: o.id, x: f.x, y: f.y, R: f.big ? 110 : 60, t: f.big ? 3.5 : 2, T: f.big ? 3.5 : 2, hit: new Set() });
     if (f.type === 'keo' && !f.big && !f.emp) spark(f.x, f.y, '#a3e635', 5, 90, 0.3, 2);
 }
 function stepPellet30(o, f, dt) {
     f.trail.push(f.x, f.y); if (f.trail.length > 16) f.trail.splice(0, 2);
     const st = f.sp * dt, nx = f.x + Math.cos(f.a) * st, ny = f.y + Math.sin(f.a) * st;
-    // trúng người
+    // trúng người: hiệu ứng theo loại đạn, rồi NẢY sang địch gần nhất chưa trúng (mọi viên ná đều nảy)
     for (const e of enemiesOf(o)) {
         if (!ok30(e) || f.hit.has(e.id) || e.air > 0 || segDist(e.x, e.y, f.x, f.y, nx, ny) > (e.radius || 18) + f.r) continue;
-        f.hit.add(e.id); const ang = f.a;
-        if (f.type === 'keo') { dealDamage(e, f.dmg, o.id, { knock: 70, angle: ang }); glueHit30(o, e, f.big ? 3 : f.emp ? 2 : 1, f.big); f.x = e.x; f.y = e.y; pelletEnd30(o, f); return true; }
-        if (f.type === 'no') { dealDamage(e, f.dmg, o.id, { knock: 120, angle: ang }); f.x = e.x; f.y = e.y; pelletEnd30(o, f); return true; }
-        // NẢY: bật sang địch gần nhất chưa trúng
-        dealDamage(e, f.dmg * (1 + 0.1 * (f.nb || 0)), o.id, { knock: 90, angle: ang }); spark(e.x, e.y, '#93c5fd', 6, 200, 0.3, 2); AudioSys.playAt('ricochet', e.x, e.y, 0.3);
+        f.hit.add(e.id); const ang = f.a, dmg = f.dmg * (1 + 0.1 * (f.nb || 0));
+        if (f.type === 'keo') { dealDamage(e, dmg, o.id, { knock: 70, angle: ang }); glueHit30(o, e, f.big ? 3 : f.emp ? 2 : 1, f.big); spark(e.x, e.y, '#a3e635', 6, 160, 0.3, 2); }
+        else { dealDamage(e, dmg, o.id, { knock: 120, angle: ang }); blast30(o, e.x, e.y, f.big ? 90 : f.emp ? 65 : 45, f.big ? 30 : f.emp ? 16 : 10); }
+        AudioSys.playAt('ricochet', e.x, e.y, 0.3);
         const nxt = enemiesOf(o).filter(q => ok30(q) && !f.hit.has(q.id) && dist(q.x, q.y, e.x, e.y) < 280).sort((a, b) => dist(a.x, a.y, e.x, e.y) - dist(b.x, b.y, e.x, e.y))[0];
         if (f.bounces > 0 && nxt) { f.bounces--; f.nb = (f.nb || 0) + 1; f.x = e.x; f.y = e.y; f.a = Math.atan2(nxt.y - e.y, nxt.x - e.x); f.d = Math.max(0, f.d - 200); if (f.big) f.r = Math.min(13, f.r + 1); return false; }
         if (f.bounces > 0) { f.bounces--; f.nb = (f.nb || 0) + 1; f.x = e.x; f.y = e.y; f.a += Math.PI + (Math.random() - 0.5) * 1.2; return false; }
-        return true;
+        f.x = e.x; f.y = e.y; f.endHit = true; pelletEnd30(o, f); return true;
     }
-    // tường
+    // tường: nảy (hết lượt nảy mới dừng)
     if (pointInObstacle(nx, ny, f.r) || nx < 4 || ny < 4 || nx > MAP_W - 4 || ny > MAP_H - 4) {
-        if (f.type === 'nay' && f.bounces > 0) {
+        if (f.bounces > 0) {
             const hx = pointInObstacle(nx, f.y, f.r) || nx < 4 || nx > MAP_W - 4, hy = pointInObstacle(f.x, ny, f.r) || ny < 4 || ny > MAP_H - 4;
             if (hx || !hy) f.a = Math.PI - f.a; if (hy) f.a = -f.a;
-            f.bounces--; f.nb = (f.nb || 0) + 1; f.hit.clear(); spark(f.x, f.y, '#93c5fd', 4, 120, 0.25, 2); AudioSys.playAt('ricochet', f.x, f.y, 0.2); return false;
+            f.bounces--; f.nb = (f.nb || 0) + 1; f.hit.clear(); spark(f.x, f.y, f.type === 'keo' ? '#a3e635' : '#fdba74', 4, 120, 0.25, 2); AudioSys.playAt('ricochet', f.x, f.y, 0.2); return false;
         }
         pelletEnd30(o, f); return true;
     }
