@@ -1,0 +1,15 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1100, height: 620 } }); const errs = []; pg.on('pageerror', e => errs.push('PAGEERR ' + e.message + ' ' + (e.stack || '').split('\n').slice(1,3).join(' | ')));
+await pg.goto('http://localhost:8765/index.html'); await pg.waitForTimeout(800);
+await pg.evaluate(() => startSandbox()); await pg.waitForTimeout(1500);
+await pg.evaluate(() => { SB.panel = false; sbPanel(true); SB.noCd = false; SB.ammo = false; obstacles.length = 0; bushes.length = 0; crates.length = 0; const me = players[0]; me.build = ['meleeTech', 'gunMod', 'hightech']; sbRebuild(me);
+  window.R = (id) => { const me = players[0], es = players.slice(1); me.inventory = [makeWeapon(id, me), makeWeapon('PISTOL', me)]; me.weaponIdx = 0; me.x = 800; me.y = 900; me.angle = 0; me.skillAng = 0; me.skillDist = 200; me.travel = null; me.air = 0; me.st = freshStatus(); me.hp = me.maxHp; me.shotQueue = []; me.cooldown = 0; bullets.length = 0; me.skills.forEach(s => s.cd = 0); me.urN = 0; me.urStab = 0; me.snkN = 0; me.dartMulti = 0; me.musketReady = false; me.vx = me.vy = 0;
+    es.forEach((q, i) => { q.hp = q.maxHp = 5000; q.armor = 0; q.stun = 0; q.kx = q.ky = 0; q.st = freshStatus(); q.travel = null; q.air = 0; q.x = 900; q.y = 900 + i * 500; q.dead = false; q.snakePoison = 0; q.disarmT = 0; q.angle = 0; }); return es; };
+  window.D = () => Math.round(5000 - players[1].hp); });
+
+pg.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text().slice(0, 300)); });
+const T = async (name, fn, arg) => console.log(name + ': ' + await pg.evaluate(fn, arg));
+await pg.evaluate(() => { window.S = ms => new Promise(r => setTimeout(r, ms)); window.SLG = () => { const es = R('SLINGSHOT'), me = players[0]; me.build = []; me.adv = null; resetPlayerForRound(me); me.x = 800; me.y = 900; me.inventory[0] = makeWeapon('SLINGSHOT', me); me.weaponIdx = 0; W30.length = 0; while (players.length < 4) sbAddDummy(false); const D = players.slice(1); D.forEach((q, i) => { q.hp = q.maxHp = 5000; q.st = freshStatus(); q.x = me.x + 200 + i * 90; q.y = me.y + (i % 2 ? 70 : -40); q.dead = false; }); return D; }; });
+for (const [k, nm] of [[0, 'DÍNH'], [1, 'NỔ']]) await T(`Ná ${nm}: 1 viên nảy qua 3 địch`, async (k) => { const D = SLG(), me = players[0], w = getCurrentWeapon(me); w.ammo30 = k; me.cooldown = 0; fireWeapon(me, w, Math.atan2(D[0].y - me.y, D[0].x - me.x), 0); await S(1200); return D.map(q => '-' + Math.round(5000 - q.hp) + (q.st.slow > 0 ? '(chậm)' : '')).join(' / '); }, k);
+await T('Nảy tường trúng địch sau góc', async () => { const D = SLG(), me = players[0], w = getCurrentWeapon(me); w.ammo30 = 0; D.forEach(q => { q.x = 3000; }); D[0].x = me.x + 150; D[0].y = me.y + 220; obstacles.push({ x: me.x + 260, y: me.y - 200, w: 40, h: 400 }); me.cooldown = 0; fireWeapon(me, w, 0.62, 0); await S(1200); obstacles.pop(); return `-${Math.round(5000 - D[0].hp)}`; });
+ console.log(errs.join('\n') || 'NO ERRORS'); await b.close(); })();
